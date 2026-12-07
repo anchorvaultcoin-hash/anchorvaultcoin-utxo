@@ -1,7 +1,7 @@
 {
   "name": "anchorvaultcoin-utxo",
   "productName": "AnchorVaultCoin-UTXO",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "description": "AnchorVaultCoin — настольный пульт (Linux, Windows, macOS): генерация ключей Ethereum и фраз UTXO-сейфов",
   "main": "main.js",
   "private": true,
