@@ -1,0 +1,109 @@
+{
+  "name": "anchorvaultcoin-utxo",
+  "productName": "AnchorVaultCoin-UTXO",
+  "version": "1.3.2",
+  "description": "AnchorVaultCoin — настольный пульт (Linux, Windows, macOS): генерация ключей Ethereum и фраз UTXO-сейфов",
+  "main": "main.js",
+  "private": true,
+  "license": "BUSL-1.1",
+  "author": {
+    "name": "AnchorVaultCoin",
+    "email": "info@anchorvaultcoin.app"
+  },
+  "homepage": "https://anchorvaultcoin.com",
+  "scripts": {
+    "prepare-www": "node prepare.js",
+    "start": "node prepare.js && electron .",
+    "build:linux": "node prepare.js && node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && electron-builder --linux deb AppImage && node checksums.js",
+    "checksums": "node checksums.js",
+    "build:win": "node prepare.js && electron-builder --win nsis --x64 && node checksums.js",
+    "build:mac": "node prepare.js && electron-builder --mac dmg && node checksums.js"
+  },
+  "build": {
+    "appId": "com.anchorvaultcoin.desktop.utxo",
+    "productName": "AnchorVaultCoin-UTXO",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "seed_window.js",
+      "seed_window.html",
+      "seed_preload.js",
+      "icon.png",
+      "lib/**/*",
+      "www/**/*",
+      "!**/node_modules/keytar/**"
+    ],
+    "linux": {
+      "target": [
+        "deb",
+        "AppImage"
+      ],
+      "icon": "build/icons",
+      "category": "Finance",
+      "synopsis": "Пульт сейфов AnchorVaultCoin",
+      "maintainer": "AnchorVaultCoin <info@anchorvaultcoin.app>",
+      "executableName": "anchorvaultcoin-utxo"
+    },
+    "afterPack": "adhoc_sign.js",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "artifactName": "${productName}-${version}-win-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "shortcutName": "AnchorVaultCoin-UTXO"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "public.app-category.finance",
+      "artifactName": "${productName}-${version}-mac-${arch}.${ext}"
+    },
+    "electronLanguages": [
+      "ru",
+      "en-US",
+      "zh-CN"
+    ],
+    "dmg": {
+      "format": "UDBZ"
+    },
+    "asarUnpack": [
+      "lib/vendor/setup_signer_child.js"
+    ]
+  },
+  "dependencies": {
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "@scure/bip32": "2.4.0",
+    "@scure/bip39": "2.4.0",
+    "@scure/btc-signer": "2.4.1",
+    "ethers": "6.17.0"
+  },
+  "devDependencies": {
+    "electron": "28.3.3",
+    "electron-builder": "24.13.3",
+    "esbuild": "0.24.0"
+  }
+}

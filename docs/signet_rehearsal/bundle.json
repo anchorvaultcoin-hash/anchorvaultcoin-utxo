@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "netKey": "btc-signet",
+  "level": "SAFE",
+  "N": 144,
+  "P": 432,
+  "domainVerified": true,
+  "domainScanDepth": 3,
+  "keyOrigins": null,
+  "keys": {
+    "main": "1d20ff2d4a53a0fabeef90dd67d72b0a5caae7f015ea626ccb7f8373238ebb19",
+    "pult": "270909dae2be1832dfc022a37e87431cd5d6b1fc4402d934779dc16f3775a729",
+    "revault": "9e01ca0cff724134be982807a01b09210ba4bb128b65201147fc6e8cd970bf8f",
+    "unvaultAuth": "841898135c2e53812a7e50162b67c25610c711e0b6eee84c366c1e2e090aa295",
+    "anchor": null
+  },
+  "vault": {
+    "address": "tb1pqsnl5gcgh99u9d4c768vhcpcpumdmvvw26a8z7a8u07wweeul2mqwv6289",
+    "script": "51200427fa2308b94bc2b6b8f68ecbe0380f36ddb18e56ba717ba7e3fce7673cfab6",
+    "descriptor": "tr(50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0,pk(841898135c2e53812a7e50162b67c25610c711e0b6eee84c366c1e2e090aa295))#a8hhu2ek",
+    "oneShot": true,
+    "scripts": {
+      "leafU": "20841898135c2e53812a7e50162b67c25610c711e0b6eee84c366c1e2e090aa295ac"
+    }
+  },
+  "unvault": {
+    "address": "tb1pkgged7knv056z9rjw794xrwexy74p84lrhwdwdmsxc5y8ke3vm3qn6xuyy",
+    "script": "5120b21196fad363e9a11472778b530dd9313d509ebf1ddcd73770362843db3166e2",
+    "descriptor": "tr(50929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0,{and_v(v:older(144),and_v(v:pk(1d20ff2d4a53a0fabeef90dd67d72b0a5caae7f015ea626ccb7f8373238ebb19),pk(270909dae2be1832dfc022a37e87431cd5d6b1fc4402d934779dc16f3775a729))),{pk(9e01ca0cff724134be982807a01b09210ba4bb128b65201147fc6e8cd970bf8f),and_v(v:older(432),pk(1d20ff2d4a53a0fabeef90dd67d72b0a5caae7f015ea626ccb7f8373238ebb19))}})#nfqjtphe",
+    "scripts": {
+      "leafA": "029000b269201d20ff2d4a53a0fabeef90dd67d72b0a5caae7f015ea626ccb7f8373238ebb19ad20270909dae2be1832dfc022a37e87431cd5d6b1fc4402d934779dc16f3775a729ac",
+      "leafB": "209e01ca0cff724134be982807a01b09210ba4bb128b65201147fc6e8cd970bf8fac",
+      "leafC": "02b001b269201d20ff2d4a53a0fabeef90dd67d72b0a5caae7f015ea626ccb7f8373238ebb19ac"
+    }
+  },
+  "funding": {
+    "txid": "0b15d8d628ef068642acf78bdaaa33634ae98fd3ab34cf19a005bc0a0fc5bf95",
+    "vout": 1,
+    "amount": "70000",
+    "raw": "02000000000101a19e479b4df7114563c1a07c0c5e5895007274fcf57c0aaaa5b30a9598d174560000000000feffffff02c7e1000000000000225120d824f202e4f647dceeedd1beaf2028b2a1f0fe539554c63395e893786730fc1c70110100000000002251200427fa2308b94bc2b6b8f68ecbe0380f36ddb18e56ba717ba7e3fce7673cfab60140b451a3591339575f3102409b4f8c4d3087d6fead967f37d98d2383379cf2c80485b84a18c051c4c16202465dbca483740a8f2214116b78c17fd3930650c7de3f00000000"
+  },
+  "presigned": {
+    "unvault": {
+      "raw": "0200000000010195bfc50f0abc05a019cf34abd38fe94a6333aada8bf7ac428606ef28d6d8150b0100000000fdffffff025008010000000000225120b21196fad363e9a11472778b530dd9313d509ebf1ddcd73770362843db3166e250010000000000000451024e7303402b38f8deb0f28060e7eaefeaf775c4534514dfc9a74bb214d3c416b36988b3205ba0ddb556afc95801b0000468b81189692246388b7abeba7cc260d104f0fd1b2220841898135c2e53812a7e50162b67c25610c711e0b6eee84c366c1e2e090aa295ac21c050929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac000000000",
+      "txid": "04647ca1880018dd6ba830480c155fec1921806857b1a28d59ae2885cf627655",
+      "carried": "67664",
+      "fee": "2000",
+      "anchor": "336"
+    },
+    "chain": {
+      "depth": 1,
+      "levels": [
+        {
+          "index": 0,
+          "vault": {
+            "address": "tb1pqsnl5gcgh99u9d4c768vhcpcpumdmvvw26a8z7a8u07wweeul2mqwv6289",
+            "script": "51200427fa2308b94bc2b6b8f68ecbe0380f36ddb18e56ba717ba7e3fce7673cfab6",
+            "leafU": "20841898135c2e53812a7e50162b67c25610c711e0b6eee84c366c1e2e090aa295ac",
+            "authPub": "841898135c2e53812a7e50162b67c25610c711e0b6eee84c366c1e2e090aa295"
+          },
+          "from": {
+            "txid": "0b15d8d628ef068642acf78bdaaa33634ae98fd3ab34cf19a005bc0a0fc5bf95",
+            "vout": 1,
+            "amount": "70000"
+          },
+          "transition": {
+            "raw": "0200000000010195bfc50f0abc05a019cf34abd38fe94a6333aada8bf7ac428606ef28d6d8150b0100000000fdffffff025008010000000000225120b21196fad363e9a11472778b530dd9313d509ebf1ddcd73770362843db3166e250010000000000000451024e7303402b38f8deb0f28060e7eaefeaf775c4534514dfc9a74bb214d3c416b36988b3205ba0ddb556afc95801b0000468b81189692246388b7abeba7cc260d104f0fd1b2220841898135c2e53812a7e50162b67c25610c711e0b6eee84c366c1e2e090aa295ac21c050929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac000000000",
+            "txid": "04647ca1880018dd6ba830480c155fec1921806857b1a28d59ae2885cf627655",
+            "carried": "67664",
+            "fee": "2000",
+            "anchor": "336",
+            "anchorVout": 1
+          },
+          "cancel": {
+            "raw": "02000000000101557662cf8528ae598da2b15768802119ec5f150c4830a86bdd180088a17c64040000000000fdffffff023cfd0000000000002251206aff9048b2f845d8eb56d20a7e10944dbbf9ee64c5cb1861ab7af5e7a03eac0b50010000000000000451024e7303409c7501d3b472109d684800972dbfde3b9139537235ff1fb7b28b35e40dbf76c16aeff52e433adcfc64cc5bceacc89ada4a7fb89dd4dd854a81c72abafb19201a22209e01ca0cff724134be982807a01b09210ba4bb128b65201147fc6e8cd970bf8fac61c150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac0b29172c777cd77c7bcbaf73e55ab8b8d8ca85a29f2b7862855d7461ac4ca243e3e45e1fe8ac7da77143fcddcb4fbf446bc55b49e4ac3204da160344d2459428700000000",
+            "txid": "a017050fda85592d9aea6b8fc7c232e3ad7878ad908ec616950750e2cbe9abc4",
+            "to": "tb1pdtleqj9jlpza366k6g98uyy5fkalnmnych93scdt0t670gp74s9slv0x20",
+            "amount": "64828",
+            "fee": "2500",
+            "anchor": "336",
+            "anchorVout": 1
+          }
+        },
+        {
+          "index": 1,
+          "vault": {
+            "address": "tb1pdtleqj9jlpza366k6g98uyy5fkalnmnych93scdt0t670gp74s9slv0x20",
+            "script": "51206aff9048b2f845d8eb56d20a7e10944dbbf9ee64c5cb1861ab7af5e7a03eac0b",
+            "leafU": "2058cab41e60a3f820321c73caab0235a10aecc418dba70d60ee7986c5db4324a3ac",
+            "authPub": "58cab41e60a3f820321c73caab0235a10aecc418dba70d60ee7986c5db4324a3"
+          },
+          "from": {
+            "txid": "a017050fda85592d9aea6b8fc7c232e3ad7878ad908ec616950750e2cbe9abc4",
+            "vout": 0,
+            "amount": "64828"
+          },
+          "transition": {
+            "raw": "02000000000101c4abe9cbe250079516c68e90ad7878ade332c2c78f6bea9a2d5985da0f0517a00000000000fdffffff021cf4000000000000225120b21196fad363e9a11472778b530dd9313d509ebf1ddcd73770362843db3166e250010000000000000451024e730340b22b43330c13b719212cf220f65123ced518111a2aeab9655ac267eefe694edda8aba599bddd176dfe41e66f42b2fcccbcb501cf5b0bce13af06bb561ef4c5ce222058cab41e60a3f820321c73caab0235a10aecc418dba70d60ee7986c5db4324a3ac21c150929b74c1a04954b78b4b6035e97a5e078a5a0f28ec96d547bfee9ace803ac000000000",
+            "txid": "250628aff428c87aea989bd08950d9a21b16f7b99cf25a5536ea208526cddd62",
+            "carried": "62492",
+            "fee": "2000",
+            "anchor": "336",
+            "anchorVout": 1
+          },
+          "cancel": null
+        }
+      ]
+    }
+  },
+  "createdAt": "2026-09-14T17:00:48.682Z",
+  "checksum": "ad4ffec8f767d21a7084fd4da4ea452f5efa4e2491a643f14389c782c01ca7e8"
+}

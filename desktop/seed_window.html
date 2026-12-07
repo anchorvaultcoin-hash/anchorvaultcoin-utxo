@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<!-- Окно фраз: ни сети, ни внешних ресурсов, ни встроенных скриптов. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AnchorVaultCoin — секретная фраза</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:#0f1318;color:#e2e8f0;font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;user-select:none}
+  #app{max-width:620px;margin:0 auto;padding:22px 22px 26px}
+  h1{font-size:17px;margin:0 0 14px;color:#d4a843;font-weight:700}
+  .warn{border:1px solid #b45309;background:rgba(180,83,9,.12);color:#fcd9b6;border-radius:8px;padding:10px 12px;margin-bottom:14px}
+  .note{border:1px solid #2a3347;background:#141a22;color:#cbd5e1;border-radius:8px;padding:10px 12px;margin-bottom:14px}
+  .ok{border:1px solid #166534;background:rgba(22,101,52,.15);color:#86efac;border-radius:8px;padding:10px 12px;margin-bottom:14px}
+  .hint{color:#94a3b8;font-size:12px;margin:6px 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+  .cell{display:flex;align-items:center;gap:6px;background:#141a22;border:1px solid #2a3347;border-radius:6px;padding:5px 8px;min-width:0}
+  .cell .n{color:#6b7280;font-size:11px;min-width:22px}
+  .cell .w,.cell input{font-family:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;font-size:13.5px}
+  .cell .w{color:#22c55e;white-space:nowrap}
+  .cell input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#e2e8f0;padding:3px 0;user-select:text}
+  .cell.ok{border-color:#166534}.cell.ok input{color:#22c55e}
+  .cell.partial{border-color:#854d0e}.cell.partial input{color:#fbbf24}
+  .cell.bad{border-color:#b91c1c}.cell.bad input{color:#f87171}
+  .field{background:#141a22;border:1px solid #2a3347;border-radius:8px;padding:8px 12px;margin-bottom:6px}
+  .field .l{color:#7c8aa0;font-size:11px}
+  .field .v{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;user-select:text}
+  .status{min-height:22px;font-size:12.5px;margin-bottom:12px}
+  .status.red{color:#f87171}.status.yellow{color:#fbbf24}.status.green{color:#22c55e}.status.grey{color:#94a3b8}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  button{font:inherit;border-radius:8px;border:1px solid #2a3347;background:#1e2736;color:#e2e8f0;padding:9px 14px;cursor:pointer}
+  button.gold{background:#d4a843;border-color:#d4a843;color:#0f1318;font-weight:700}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  select{font:inherit;background:#141a22;color:#e2e8f0;border:1px solid #2a3347;border-radius:6px;padding:6px 8px;margin-bottom:12px}
+  .grow{flex:1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="lib/seed_logic.js"></script>
+<script src="seed_window.js"></script>
+</body>
+</html>

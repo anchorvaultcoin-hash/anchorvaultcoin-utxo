@@ -1,0 +1,34 @@
+node_modules/
+bin/
+*.tar.gz
+*.zip
+*.log
+.env
+.regtest/
+.mutation-backup/
+.mutation-journal.json
+_to_delete/
+.DS_Store
+# репетиция signet: тестовая фраза владельца и каталоги сейфов — не в репозиторий
+rehearsal-signet/
+# настольный пульт: сборка и копии из docs/ и src/ (их кладёт desktop/prepare.js)
+desktop/dist/
+desktop/build/
+desktop/www/
+desktop/lib/vendor/
+desktop/dist-win/
+# секреты на всякий случай: репозиторий может стать публичным
+.env.*
+*.key
+*.pem
+# личные файлы среды разработки в корне — не проект
+.bash_profile
+.bashrc
+.profile
+.zprofile
+.zshrc
+.gitconfig
+.mcp.json
+.ripgreprc
+.idea
+.vscode
