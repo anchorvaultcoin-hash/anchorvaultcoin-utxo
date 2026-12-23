@@ -56,6 +56,8 @@ const NK = COIN + '-regtest';
   // Кошелёк приложения здесь заменяет кошелёк узла: пополнение собирается и
   // подписывается, НО не публикуется — как fundingTx в приложении (без RBF).
   const published = [];
+  let loseReply = false;          // имитация: сеть приняла пополнение, а ответ до приложения не дошёл
+  let onLose = null;              // что ещё сломать ровно в момент потери ответа (тест записи отметки)
   const wallet = {
     async fundingTx({ netKey, to, amountSats }) {
       if (netKey !== NK) throw new Error('не та сеть');
@@ -69,7 +71,7 @@ const NK = COIN + '-regtest';
       return { txid: dec.txid, vout, amount: amountSats, raw: signed.hex,
         preview: { fee: '0.0001', outputs: dec.vout.map(o => ({ amount: String(o.value), address: addrOf(o.scriptPubKey), kind: o.n === vout ? 'to' : 'change' })) } };
     },
-    async publishRaw(netKey, raw, txid) { const t = await call('sendrawtransaction', [raw]); published.push(t); if (t !== txid) throw new Error('txid разошёлся'); return { txid: t, accepted: ['regtest'] }; },
+    async publishRaw(netKey, raw, txid) { const t = await call('sendrawtransaction', [raw]); published.push(t); if (loseReply) { loseReply = false; if (onLose) onLose(); throw new Error('ответ обозревателя потерян'); } if (t !== txid) throw new Error('txid разошёлся'); return { txid: t, accepted: ['regtest'] }; },
   };
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dv-'));
   const backend = { isEncryptionAvailable: () => true, getSelectedStorageBackend: () => 'gnome_libsecret',
@@ -79,7 +81,7 @@ const NK = COIN + '-regtest';
   let revaultAnswer = null;
   let answer = true;
   const shown = [];
-  const svc = createVaultService({
+  const svcOpts = {
     dir: path.join(tmp, 'vaults'), keyStore, wallet, engine: E,
     rpcsFor: () => [node(), node()], ethRpcFor: () => null,
     confirm: async (title, message, detail) => { asks.push({ title, message, detail }); return answer; },
@@ -96,9 +98,16 @@ const NK = COIN + '-regtest';
       const r = await call('scantxoutset', ['start', [`addr(${a})`]]);
       return r.unspents.map(u => ({ txid: u.txid, vout: u.vout, amount: BigInt(Math.round(u.amount * 1e8)) }));
     },
-  });
+  };
+  const svc = createVaultService(svcOpts);
   // Сервис для regtest: сеть задаётся напрямую (страница её не выбирает).
   const create = (amount) => svc.create({ coin: COIN, mainnet: false, level: 'SAFE', amount, netKeyOverride: NK });
+  // Резервный адрес обязателен — как аварийный адрес контракта (вкладка «Аварийный адрес»).
+  let needR = null; try { await create('0.05'); } catch (e) { needR = e; }
+  say(needR && needR.code === 'NEED_RESERVE', 'без резервного адреса сейф не открывается', needR && needR.message);
+  const resvTo = await call('getnewaddress', ['', 'bech32'], true);
+  const rs = await svc.setReserveAddress({ coin: COIN, mainnet: false, netKeyOverride: NK, address: resvTo });
+  say(rs.address === resvTo && !rs.pending && asks.some(a => a.title === 'Резервный адрес'), 'резервный адрес задан сразу, с окном подтверждения');
   const addrOf = (spk) => spk.address || (spk.addresses || [])[0];
 
   console.log('══ 1. создание ══\n');
@@ -225,6 +234,21 @@ const NK = COIN + '-regtest';
     revaultAnswer = null;
   }
 
+  console.log('\n══ строка сторожа на телефоне ══\n');
+  {
+    const wp = svc.watchPlan({ id: v2.id });
+    const m = /^AVWATCH1\.([A-Za-z0-9_-]+)\.([0-9a-f]{16})$/.exec(wp.text);
+    const json = m ? Buffer.from(m[1], 'base64url').toString('utf8') : '';
+    const plan = json ? JSON.parse(json) : null;
+    const sumOk = m && require('crypto').createHash('sha256').update(json).digest('hex').slice(0, 16) === m[2];
+    const bundle2 = JSON.parse(fs.readFileSync(path.join(tmp, 'vaults', NK, v2.id, 'bundle.json'), 'utf8'));
+    const lv = bundle2.presigned.chain.levels;
+    say(plan && sumOk && plan.net === NK && plan.levels.length === lv.length && plan.levels[0].cancelRaw === lv[0].cancel.raw && plan.levels[lv.length - 1].cancelRaw === null,
+      'строка сторожа: формат, контрольная сумма, отмены уровней совпадают с паспортом');
+    const all = shown.flatMap(x => [x.owner, x.revault]).join(' ').split(' ').filter(w => w.length > 3);
+    say(!/priv|mnemonic|phrase/i.test(json) && !all.slice(0, 50).some(w => json.includes(' ' + w + ' ')), 'в строке сторожа нет ключей и фраз');
+  }
+
   // Фразы на 12 слов — по выбору человека, как у кошельков.
   const shownBefore = shown.length;
   const v12 = await svc.create({ coin: COIN, mainnet: false, level: 'SAFE', amount: '0.01', words: 12, netKeyOverride: NK });
@@ -249,7 +273,41 @@ const NK = COIN + '-regtest';
   L = (await svc.list()).find(x => x.id === v2.id);
   say(L && L.error && !L.state, 'подменённый паспорт (от другого сейфа) не обслуживается', JSON.stringify(L));
 
+  console.log('\n══ ответ сети на пополнение потерян: сейф не удаляется ══\n');
+  {
+    answer = true;
+    try { await svc.setReserveAddress({ coin: COIN, mainnet: false, netKeyOverride: NK, address: resvTo }); } catch (_) { /* уже задан */ }
+    const nBefore = (await svc.list()).length;
+    loseReply = true;
+    let lost = null; try { await create('0.01'); } catch (e) { lost = e; }
+    const after = await svc.list();
+    const kept = after.find(x => x.meta && x.meta.fundingUnconfirmed);
+    const keyKept = !!(kept && keyStore.has('v' + kept.id) && keyStore.getKey('v' + kept.id));
+    say(lost && lost.code === 'FUNDING_UNCERTAIN' && /не удалось подтвердить/.test(lost.message) && after.length === nBefore + 1
+      && kept && kept.meta.fundingTxid === published[published.length - 1] && keyKept,
+      'сеть приняла пополнение, а ответ потерян — сейф и его ключ сохранены, а не удалены', lost && lost.message);
+  }
+  console.log('\n══ ответ потерян и отметка о пополнении не записалась (диск): сейф и ключ всё равно сохранены ══\n');
+  {
+    // Запись отметки ломается ровно после потери ответа на пополнение — не раньше (при создании сейфа она не нужна).
+    let failMeta = false, metaFails = 0;
+    const failFs = Object.create(fs);
+    failFs.renameSync = (a, b) => { if (failMeta && String(b).endsWith('meta.json')) { metaFails++; throw new Error('диск переполнен'); } return fs.renameSync(a, b); };
+    onLose = () => { failMeta = true; };
+    const svc2 = createVaultService({ ...svcOpts, fs: failFs });
+    const before = new Set((await svc2.list()).map(x => x.id));
+    loseReply = true;
+    let lost = null;
+    try { await svc2.create({ coin: COIN, mainnet: false, level: 'SAFE', amount: '0.01', netKeyOverride: NK }); } catch (e) { lost = e; }
+    failMeta = false; onLose = null;
+    const fresh = (await svc.list()).filter(x => !before.has(x.id));
+    const v = fresh[0];
+    say(lost && lost.code === 'FUNDING_UNCERTAIN' && metaFails === 1 && fresh.length === 1 && v && !(v.meta && v.meta.fundingTxid)
+      && keyStore.has('v' + v.id) && !!keyStore.getKey('v' + v.id) && !v.error,
+      'отметка не записалась — человек всё равно видит «не удалось подтвердить», сейф в списке, ключ на месте', lost && lost.message);
+  }
   fs.rmSync(tmp, { recursive: true, force: true });
+
   console.log(`\nИТОГ: ${ok} пройдено, ${fail} провалено.`);
   process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('ТЕСТ УПАЛ:', e); process.exit(1); });

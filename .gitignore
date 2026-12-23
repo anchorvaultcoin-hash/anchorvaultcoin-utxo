@@ -32,3 +32,15 @@ desktop/dist-win/
 .ripgreprc
 .idea
 .vscode
+# телефон: сборки APK, рабочая копия проекта Android и стенд — не в репозиторий
+*.apk
+.android-work/
+mobile/dist/
+mobile/harness/www/
+mobile/harness/data/
+# локальные ссылки на зависимости и личные папки
+node_modules
+testnet/
+демо_ключи_для_переноса/
+# пакеты выпуска (установщики, суммы, подпись) — выкладываются на сайт, не в репозиторий
+release-*/

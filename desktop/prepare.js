@@ -88,6 +88,8 @@ function main() {
     if (!fs.existsSync(from)) throw new Error(`страница ссылается на ${s}, но в docs/ его нет`);
     copy(from, path.join(WWW, s));
   }
+  // WalletConnect («Кошелёк телефона») — страница подгружает его по нажатию, тегом <script src> не ссылается.
+  copy(path.join(DOCS, 'walletconnect-provider.min.js'), path.join(WWW, 'walletconnect-provider.min.js'));
 
   copy(path.join(ROOT, 'src', 'vault', 'keys', 'entropy.js'), path.join(VENDOR, 'entropy.js'));
   // Карточки сетей и запрет боевых сетей — ОДИН файл на весь проект: кошелёк

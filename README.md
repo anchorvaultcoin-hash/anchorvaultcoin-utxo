@@ -96,3 +96,6 @@ docs/                     design notes, review reports, release signing, rehears
 ## License
 
 Business Source License 1.1 — see `LICENSE` (changes to GPL-2.0-or-later on 2030-01-01).
+
+Third-party components keep their own licenses — see `THIRD_PARTY_NOTICES.md`.
+Portions © 2025 Reown, Inc. All Rights Reserved.

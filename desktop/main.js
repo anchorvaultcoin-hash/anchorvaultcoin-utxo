@@ -23,6 +23,7 @@ const { createChain } = require('./lib/utxo_chain.js');
 const { NETWORKS } = require('./lib/vendor/networks.js');
 const seeds = require('./lib/seeds.js');
 const { CSP } = require('./lib/csp.js');
+const { WC_RELAY_PATTERNS, relayRequestHeaders } = require('./lib/wc_relay.js');
 const { execFile, spawn } = require('child_process');
 
 /* Сеть и контракт сборки. Показываются в окне подтверждения, чтобы подпись
@@ -63,6 +64,11 @@ async function confirmNative(title, message, detail, okLabel) {
     title, message, detail,
   });
   return r.response === 0;
+}
+
+// Номер webContents окна пульта; null — окна нет или оно уже уничтожено.
+function pultId() {
+  try { return win ? win.webContents.id : null; } catch (_) { return null; }
 }
 
 // Запрос окна пульта к мосту. Только по номеру webContents окна: другое
@@ -112,8 +118,10 @@ function applyCsp() {
     const headers = { ...details.responseHeaders, 'Content-Security-Policy': [CSP] };
     callback({ responseHeaders: bridgeResponseHeaders(details, headers) });
   });
-  session.defaultSession.webRequest.onBeforeSendHeaders({ urls: [BRIDGE + '/*'] }, (details, callback) => {
-    const h = bridgeRequestHeaders(details);
+  // Обработчик на сессию один (второй вызов заменил бы первый): здесь и мост,
+  // и ретранслятор WalletConnect (lib/wc_relay.js).
+  session.defaultSession.webRequest.onBeforeSendHeaders({ urls: [BRIDGE + '/*', ...WC_RELAY_PATTERNS] }, (details, callback) => {
+    const h = bridgeRequestHeaders(details) || relayRequestHeaders(details, pultId());
     callback(h ? { requestHeaders: h } : {});
   });
   // Камера, микрофон, геолокация и прочее пульту не нужны. Оставлена только

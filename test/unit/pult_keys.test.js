@@ -35,12 +35,12 @@ const between = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); i
       'создание ключа и фразы — только вызовом настольного приложения');
   say((html.match(/window\.SecureSeed\.[a-zA-Z]+\(/g) || []).every(x => /createUtxoSeed|checkUtxoSeed|createWalletSeed|checkWalletSeed|restoreAll/.test(x)),
       'со страницы к SecureSeed — только создание и проверка фраз (UTXO и кошелька BTC/LTC) и единое восстановление');
-  say((html.match(/window\.SecureUtxo\.[a-zA-Z]+\(/g) || []).every(x => /status|login|logout|balance|prepare|send/.test(x)) && /window\.SecureUtxo\.login\(/.test(html),
+  say((html.match(/window\.SecureUtxo\.[a-zA-Z]+\(/g) || []).every(x => /status|login|logout|balance|receive|history|prepare|send/.test(x)) && /window\.SecureUtxo\.login\(/.test(html),
       'со страницы к SecureUtxo — вход, баланс, перевод; фраза и ключи туда не передаются');
   say(!/SecureUtxo\.[a-z]+\(\{[^}]*mnemonic/i.test(html) && !/restoreAll\(\{[^}]*mnemonic/i.test(html), 'страница не отправляет фразу ни во вход, ни в восстановление');
   say(/function raChecks[\s\S]*?activeVaultIdByToken[\s\S]*?getVaultAuth[\s\S]*?ra_missing/.test(html), 'после восстановления пульт сверяет ключи Main/Recovery каждого сейфа с ключами приложения');
   say(/ra_utxo/.test(html) && /function raReport[\s\S]*?ra_utxo/.test(html), 'и прямо говорит, что нужно для сейфов BTC/LTC');
-  say(/balRows=\[\{ sym:'ETH', bal:ethBal/.test(html), 'на главной в балансах первой строкой — сам ETH');
+  say(/balRows=\[\.\.\.anc, \{ sym:'ETH', bal:ethBal/.test(html) && /const balHtml=balRows\.map\(balRow\)\.join\(''\)\+utxoRows;/.test(html) && /data-net="\$\{c\}"/.test(html), 'на главной (шаблон v2): вкладка ERC-20 — ANCR, ETH, остальные; BTC и LTC — на своих вкладках');
   // Переключатель «основная сеть / тренировка»
   say(/const AV_NET = \(\(\)=>\{ try\{ return localStorage\.getItem\('av-net'\)==='test' \? 'test' : 'main'/.test(html), 'режим сети читается при загрузке; по умолчанию — основная');
   say(/CONTRACT: '0x8E1F46fC913c4928303BbCEB92ccb7c54cD95BA4'/.test(html) && /address:'0x6a837125eeB63cc4D3d38E93e2adCd30a2603cF7'/.test(html), 'тренировка: контракт сейфов и ANCR в Sepolia');
@@ -50,10 +50,13 @@ const between = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); i
   say(/const NETSFX = AV_NET==='test' \? '\.sepolia' : '';/.test(html) && /const TOKKEY = 'av45tok'\+NETSFX;/.test(html) && /const LS_SNAP = 'av45\.snap'\+NETSFX;/.test(html), 'данные сетей в памяти страницы не смешиваются; ключи основной сети прежние');
   say(/UW\.mainnet = AV_NET!=='test';/.test(html), 'кошелёк BTC/LTC следует режиму: тренировка — signet и testnet4');
   // Сейфы BTC/LTC в приложении
-  say((html.match(/window\.SecureVault\.[a-zA-Z]+\(/g) || []).every(x => /\.(list|create|start|finish|cancel|core)\(/.test(x)) && /window\.SecureVault\.create\(/.test(html),
-      'со страницы к SecureVault — список, создание, вывод, отмена, резервная строка');
+  say((html.match(/window\.SecureVault\.[a-zA-Z]+\(/g) || []).every(x => /\.(list|create|start|finish|cancel|reservePreview|reserve|reserveAddress|setReserveAddress|cancelReserveAddress|core|watchPlan)\(/.test(x)) && /window\.SecureVault\.create\(/.test(html),
+      'со страницы к SecureVault — список, создание, вывод, отмена, резервный вывод, резервная строка, строка сторожа');
+  // Резервный вывод: подтверждение — 4 последних символа резервного адреса и удержание 3 с; сервис сверяет символы сам.
+  say(/window\.vlReserve=async function[\s\S]*?reservePreview\([\s\S]*?rv-tail[\s\S]*?SecureVault\.reserve\(\{ id, tail: typed \}\)[\s\S]*?\/3000/.test(html),
+      'резервный вывод: окно с суммами, ввод 4 символов адреса, удержание 3 секунды');
   say(!/SecureVault\.[a-z]+\(\{[^}]*(mnemonic|phrase|priv)/i.test(html), 'страница не передаёт сейфу ни фраз, ни ключей');
-  say(/if\(window\.SecureVault\)\{\s*setTimeout\(vlRefresh, 0\);\s*return `\$\{uwCard\(\)/.test(html), 'в приложении экран UTXO — кошелёк и сейфы кнопками, без команд терминала');
+  say(/if\(window\.SecureVault\)\{[\s\S]{0,700}?setTimeout\(vlRefresh, 0\);\s*return page==='open' \? vlNewCard\(\) : vlListCard\(\);/.test(html) && /UX\.start = window\.SecureVault \? '' : 'create';/.test(html), 'в приложении экран BTC/LTC — сейфы и кошелёк кнопками, без команд терминала (и при «Открыть сейф»)');
   say(/function vlItem[\s\S]*?vl_start[\s\S]*?vl_finish[\s\S]*?vl_cancel/.test(html), 'у сейфа кнопки «Начать вывод», «Завершить», «Отменить»');
   for (const k of ['vl_title', 'vl_how', 'vl_st_alien', 'vl_core_note', 'vl_watch', 'vl_limit_btc', 'vl_limit_ltc'])
     say(new RegExp(`^  ${k}:\\{ru:"[^"]+",en:"[^"]+",zh:"[^"]+"\\}`, 'm').test(html), `строка ${k} есть на трёх языках`);

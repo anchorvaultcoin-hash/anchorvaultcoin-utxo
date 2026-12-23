@@ -482,7 +482,8 @@ function createHandlers(deps = {}) {
     if (session || windowOpen) throw new Error(SEED_BUSY);
     const words = a.words === undefined ? 24 : Number(a.words);
     if (words !== 12 && words !== 24) throw new Error('Фразы сейфа — 12 или 24 слова');
-    return vaultService().create({ ...c, level: a.level, amount: a.amount, lang: langOf(a.lang), words });
+    if (a.reserve !== undefined && a.reserve !== null && (typeof a.reserve !== 'string' || a.reserve.length > 100)) throw new Error('Резервный адрес — строкой');
+    return vaultService().create({ ...c, level: a.level, amount: a.amount, lang: langOf(a.lang), words, reserve: a.reserve || null });
   });
   h['vault-start'] = serial(async (a) => vaultService().start({ id: vid(a), lang: langOf(a.lang) }));
   h['vault-finish'] = serial(async (a) => {
@@ -491,7 +492,20 @@ function createHandlers(deps = {}) {
     return vaultService().finish({ id: vid(a), to: a.to, feeRate: a.feeRate });
   });
   h['vault-cancel'] = serial(async (a) => vaultService().cancel({ id: vid(a) }));
+  h['vault-reserve-preview'] = async (a) => vaultService().reservePreview({ id: vid(a) });
+  // Резервный адрес монеты (вкладка «Аварийный адрес»): один на сеть, без него сейф не открыть.
+  h['vault-reserve-address'] = async (a) => vaultService().reserveAddress(coinArgs(a));
+  h['vault-reserve-address-set'] = serial(async (a) => {
+    if (typeof a.address !== 'string' || a.address.length > 120) throw new Error('Резервный адрес — строкой');
+    return vaultService().setReserveAddress({ ...coinArgs(a), address: a.address });
+  });
+  h['vault-reserve-address-cancel'] = serial(async (a) => vaultService().cancelReserveAddress(coinArgs(a)));
+  h['vault-reserve'] = serial(async (a) => {
+    if (typeof a.tail !== 'string' || a.tail.length > 8) throw new Error('Подтверждение — последние 4 символа резервного адреса');
+    return vaultService().reserve({ id: vid(a), tail: a.tail });
+  });
   h['vault-core'] = async (a) => vaultService().core({ id: vid(a) });
+  h['vault-watchplan'] = async (a) => vaultService().watchPlan({ id: vid(a) });
 
   // Окно фраз нового сейфа (зовёт vault_service при создании): обе фразы
   // показываются по очереди и проверяются; закрыли окно — отказ, сейф не пополняется.
@@ -560,7 +574,12 @@ function createHandlers(deps = {}) {
     return openSession({ kind: 'import-utxo', lang: langOf(a.lang) });
   });
   h['utxo-logout'] = serial(async () => utxoService().logout());
-  h['utxo-balance'] = async (a) => utxoService().scan(coinArgs(argsOf(a)));
+  const recvIdx = (a) => { const i = a.index === undefined || a.index === null ? 0 : a.index; if (!Number.isInteger(i) || i < 0 || i > 10) throw new Error('Номер адреса — от 0 до 10'); return i; };
+  h['utxo-balance'] = async (a) => utxoService().scan({ ...coinArgs(argsOf(a)), index: recvIdx(argsOf(a)) });
+  h['utxo-receive'] = async (a) => utxoService().receive({ ...coinArgs(argsOf(a)), index: recvIdx(argsOf(a)) });
+  h['utxo-health'] = async (a) => utxoService().health(coinArgs(argsOf(a)));
+  // История операций кошелька BTC/LTC — только чтение из обозревателей.
+  h['utxo-history'] = async (a) => utxoService().history(coinArgs(argsOf(a)));
   h['utxo-prepare'] = serial(async (a) => {
     noPhrase(a);
     const c = coinArgs(a);
@@ -770,8 +789,9 @@ const CHANNELS = [
   'sw-getAddress', 'sw-createWallet', 'sw-importWallet', 'sw-listWallets',
   'sw-signTypedData', 'sw-signTransaction', 'sw-deleteWallet',
   'seed-createUtxo', 'seed-checkUtxo', 'seed-createWallet', 'seed-checkWallet', 'seed-restoreAll',
-  'utxo-status', 'utxo-login', 'utxo-logout', 'utxo-balance', 'utxo-prepare', 'utxo-send',
-  'vault-list', 'vault-create', 'vault-start', 'vault-finish', 'vault-cancel', 'vault-core',
+  'utxo-status', 'utxo-login', 'utxo-logout', 'utxo-balance', 'utxo-receive', 'utxo-health', 'utxo-history', 'utxo-prepare', 'utxo-send',
+  'vault-list', 'vault-create', 'vault-start', 'vault-finish', 'vault-cancel', 'vault-core', 'vault-watchplan',
+  'vault-reserve-preview', 'vault-reserve-address', 'vault-reserve-address-set', 'vault-reserve-address-cancel', 'vault-reserve',
 ];
 // Каналы окна фраз
 const SEED_CHANNELS = [

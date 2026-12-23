@@ -33,6 +33,12 @@ const RATE_HOSTS = [
   'https://api.geckoterminal.com', 'https://api.dexscreener.com',
 ];
 const BRIDGE = 'http://127.0.0.1:8777';
+// WalletConnect («Кошелёк телефона»): ретранслятор зашифрованных сообщений и проверка подлинности. Чтение цепи
+// идёт через свои узлы (rpcMap), поэтому RPC самого WalletConnect не нужен.
+const WC_HOSTS = [
+  'wss://relay.walletconnect.org', 'wss://relay.walletconnect.com',
+  'https://verify.walletconnect.org', 'https://verify.walletconnect.com',
+];
 
 const CSP =
   // Разрешения на eval нет: ethers его не требует, а с ним любая инъекция
@@ -41,7 +47,7 @@ const CSP =
   "script-src 'self' 'unsafe-inline'; " +
   "object-src 'none'; base-uri 'none'; form-action 'none'; " +
   "frame-src 'none'; worker-src 'none'; " +
-  `connect-src 'self' ${BRIDGE} ${RPC_HOSTS.join(' ')} ${RATE_HOSTS.join(' ')}; ` +
+  `connect-src 'self' ${BRIDGE} ${RPC_HOSTS.join(' ')} ${RATE_HOSTS.join(' ')} ${WC_HOSTS.join(' ')}; ` +
   // Шрифты из сети не грузятся: приложение не сообщает Google свой IP при
   // каждом запуске и работает без внешних CDN.
   "style-src 'self' 'unsafe-inline'; font-src 'self' data:; " +
@@ -68,4 +74,4 @@ function applyCspMeta(html) {
   return out;
 }
 
-module.exports = { CSP, RPC_HOSTS, RATE_HOSTS, BRIDGE, applyCspMeta, META_RE };
+module.exports = { CSP, RPC_HOSTS, RATE_HOSTS, WC_HOSTS, BRIDGE, applyCspMeta, META_RE };

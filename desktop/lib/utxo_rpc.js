@@ -27,7 +27,7 @@ const packagesFor = (netKey) => NETWORKS[netKey] && NETWORKS[netKey].supports &&
 function nodeError(e) {
   // Текст ответа обозревателя сохраняется: движок узнаёт по нему «уже в мемпуле».
   const m = e && e.message ? String(e.message) : String(e);
-  const err = new Error(m.replace(/^[^:]+: \d{3} /, ''));
+  const err = new Error(m.replace(/^\S+: \d{3} /, ''));
   err.code = e && e.code;
   return err;
 }
@@ -40,7 +40,7 @@ function makeSourceRpc({ netKey, base, fetch, chain = null }) {
   const getJson = (p) => c.call(p);
   const getText = (p) => c.call(p, { json: false });
   // «Нет такой транзакции» у Esplora — ответ 404 (текст ошибки: «<источник>: 404 …»).
-  const missing = (e) => e instanceof ChainError && e.code === 'REFUSED' && /^[^:]+: 404 /.test(e.message);
+  const missing = (e) => e instanceof ChainError && e.code === 'REFUSED' && /^\S+: 404 /.test(e.message);
   async function tip() { const h = Number(await getText('/blocks/tip/height')); if (!Number.isSafeInteger(h) || h < 0) throw new ChainError('BAD_REPLY', `${name}: высота не число`); return h; }
   async function txJson(txid) {
     if (typeof txid !== 'string' || !TX_RE.test(txid)) throw new Error('недопустимый txid');

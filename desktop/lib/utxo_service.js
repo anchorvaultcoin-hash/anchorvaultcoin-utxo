@@ -48,6 +48,16 @@ function createUtxoService({ store, chainFor, confirm, now = Date.now, release =
     return fp;
   }
   const netOf = (a) => W.netKeyOf(a.coin, a.mainnet === true);
+  // Номер адреса для приёма: 0 — основной (сам не меняется), 1..10 — дополнительные, их берёт сам
+  // человек (например, если биржа не принимает основной). Все меньше окна обзора (GAP = 20), поэтому
+  // монеты на любом из них обзор находит, даже если приложение забыло, какой выбран.
+  const RECV_EXTRA_MAX = 10;
+  if (RECV_EXTRA_MAX >= W.LIMITS.GAP) throw new Error('дополнительных адресов должно быть меньше окна обзора');
+  function recvIndexOf(a) {
+    const i = a && a.index !== undefined && a.index !== null ? a.index : 0;
+    if (!Number.isInteger(i) || i < 0 || i > RECV_EXTRA_MAX) throw new W.UtxoError('BAD_INDEX', `номер адреса: от 0 до ${RECV_EXTRA_MAX}`);
+    return i;
+  }
   const mainnetSendOpen = (netKey) => { try { assertMainnetOpen(netKey, 'wallet', release); return true; } catch { return false; } };
 
   // Вход: сид в хранилище. Фраза сюда приходит только из окна фраз.
@@ -109,6 +119,7 @@ function createUtxoService({ store, chainFor, confirm, now = Date.now, release =
   // ── обход ───────────────────────────────────────────────────────────────────
   async function scan(a) {
     const fp = need();
+    const recvIdx = recvIndexOf(a);
     await W.init();
     const netKey = netOf(a);
     const chain = chainFor(netKey);
@@ -180,18 +191,19 @@ function createUtxoService({ store, chainFor, confirm, now = Date.now, release =
     // Основной вид адресов — где больше денег; у нового кошелька — 84 (bc1q/ltc1q).
     let main = 84;
     for (const [p, v] of Object.entries(byPurpose)) if (v > (byPurpose[main] || 0n)) main = Number(p);
-    const recvIdx = lastUsed[`${main}/0`] === undefined ? 0 : lastUsed[`${main}/0`] + 1;
     const chgIdx = lastUsed[`${main}/1`] === undefined ? 0 : lastUsed[`${main}/1`] + 1;
     const sum = (list) => list.reduce((t, c) => t + c.value, 0n);
     const result = {
       netKey, name: NETWORKS[netKey].name, ticker: NETWORKS[netKey].ticker, tip,
       sources: chain.sources, problems: [...problems].slice(0, 5), disagree: [...disagree].slice(0, 10),
       confirmed: W.fmt(sum(coins)), pending: W.fmt(sum(pendingCoins)), coins: coins.length, pendingCoins: pendingCoins.length,
-      receive: watch.at(main, 0, recvIdx).address, mainPurpose: main,
+      // Адрес для приёма сам не меняется: основной (№0) или выбранный человеком дополнительный (1..10).
+      // Человек его запоминает и сразу видит подмену. Монеты на прежних адресах обзор всё равно находит.
+      receive: watch.at(84, 0, recvIdx).address, receiveIndex: recvIdx, mainPurpose: main,
       used: used.length, mainnet: NETWORKS[netKey].chain === 'main', sendOpen: NETWORKS[netKey].chain !== 'main' || mainnetSendOpen(netKey),
       txPage: chain.txPage,
     };
-    scans.set(`${fp}|${netKey}`, { at: now(), result, coins, change: { purpose: main, index: chgIdx } });
+    scans.set(`${fp}|${netKey}`, { at: now(), result, coins, change: { purpose: main, index: chgIdx }, used: used.map(x => x.address) });
     return result;
   }
 
@@ -211,7 +223,7 @@ function createUtxoService({ store, chainFor, confirm, now = Date.now, release =
       if (!raw) { raw = await chain.rawTx(c.txid); raws.set(c.txid, raw); }
       coins.push({ ...c, prevRaw: raw });
     }
-    const feeRate = a.feeRate === undefined || a.feeRate === null || a.feeRate === '' ? (await chain.feeRates()).normal : Number(a.feeRate);
+    const feeRate = a.feeRate === undefined || a.feeRate === null || a.feeRate === '' ? await netRate(chain) : Number(a.feeRate);
     const s = seed();
     let built;
     try {
@@ -227,6 +239,16 @@ function createUtxoService({ store, chainFor, confirm, now = Date.now, release =
   // Собирает и подписывает перевод на адрес сейфа, НО НЕ ПУБЛИКУЕТ: движок
   // сначала строит и проверяет сейф, человек записывает фразы, и только потом
   // пополнение уходит в сеть (fundingPublish). Замена по RBF запрещена.
+  // Оценка сети выше предела — не «неверная ставка», а скачок комиссий (или спам в тестовой сети).
+  async function netRate(chain) {
+    const r = (await chain.feeRates()).normal;
+    // Тестовые сети: монеты ничего не стоят, а оценки там бывают сломаны — берётся скромная ставка.
+    if (Number.isFinite(r) && r > W.LIMITS.MAX_RATE && NETWORKS[chain.netKey] && NETWORKS[chain.netKey].chain !== 'main')
+      return Math.max(2, NETWORKS[chain.netKey].presignMinFeeRate || 0);
+    if (Number.isFinite(r) && r > W.LIMITS.MAX_RATE)
+      throw new W.UtxoError('FEE_SPIKE', `сеть сейчас просит ${r} сат/вБ — больше предела ${W.LIMITS.MAX_RATE}. Это защита от переплаты: подождите, пока комиссии снизятся`);
+    return r;
+  }
   async function fundingTx(a) {
     const fp = need();
     const netKey = a.netKey;
@@ -245,7 +267,7 @@ function createUtxoService({ store, chainFor, confirm, now = Date.now, release =
       if (!raw) { raw = await chain.rawTx(c.txid); raws.set(c.txid, raw); }
       coins.push({ ...c, prevRaw: raw });
     }
-    const feeRate = a.feeRate ? Number(a.feeRate) : Math.max((await chain.feeRates()).normal, NETWORKS[netKey].presignMinFeeRate || 1);
+    const feeRate = a.feeRate ? Number(a.feeRate) : Math.max(await netRate(chain), NETWORKS[netKey].presignMinFeeRate || 1);
     const s = seed();
     let built;
     try {
@@ -288,7 +310,68 @@ function createUtxoService({ store, chainFor, confirm, now = Date.now, release =
     try { return W.fingerprintOf(s); } finally { s.fill(0); }
   }
 
-  return { login, preview, logout, status, scan, prepare, send, fingerprintOfPhrase, fundingTx, publishRaw, WALLET_ID };
+  // ── история (только чтение) ─────────────────────────────────────────────────
+  // Операции кошелька по адресам, которые нашёл обход: дата, приход/расход, сумма,
+  // комиссия, подтверждения. Ключей и подписей здесь нет: адреса берутся из
+  // последнего обхода (или обход делается заново), транзакции — у обозревателей.
+  // Сумма — по входам и выходам: что пришло на свои адреса минус что ушло с них.
+  // В from/to — чужие адреса (страница помечает среди них адреса своих сейфов).
+  const HISTORY_MAX = 500;
+  async function history(a) {
+    const fp = need();
+    const netKey = netOf(a);
+    let sc = scans.get(`${fp}|${netKey}`);
+    if (!sc || !sc.used || now() - sc.at > 10 * 60_000) { await scan(a); sc = scans.get(`${fp}|${netKey}`); }
+    const chain = chainFor(netKey);
+    const own = new Set(sc.used);
+    const tip = await chain.tip();
+    const byId = new Map(), problems = new Set();
+    let complete = true;
+    for (const addr of sc.used) {
+      const r = await chain.addressTxs(addr);
+      (r.errors || []).forEach(e => problems.add(e));
+      if (!r.complete) complete = false;
+      for (const t of r.txs) if (!byId.has(t.txid)) byId.set(t.txid, t);
+    }
+    const txs = [...byId.values()].map(t => {
+      let inOwn = 0n, outOwn = 0n, outAll = 0n;
+      const from = new Set(), to = new Set();
+      for (const v of t.vin) { if (v.addr && own.has(v.addr)) inOwn += v.value; else if (v.addr) from.add(v.addr); }
+      for (const o of t.vout) { outAll += o.value; if (o.addr && own.has(o.addr)) outOwn += o.value; else if (o.addr) to.add(o.addr); }
+      const net = outOwn - inOwn;
+      const kind = inOwn === 0n ? 'in' : (to.size === 0 ? 'self' : 'out');
+      const fee = t.fee !== null ? t.fee : (inOwn > 0n ? t.vin.reduce((s, v) => s + v.value, 0n) - outAll : null);
+      return { txid: t.txid, height: t.height, time: t.time, conf: t.height === null ? 0 : Math.max(0, tip - t.height + 1),
+        kind, amount: (net < 0n ? '-' : '') + W.fmt(net < 0n ? -net : net), fee: fee !== null && inOwn > 0n ? W.fmt(fee) : null,
+        from: [...from].slice(0, 5), to: [...to].slice(0, 5) };
+    });
+    const hk = (x) => (x.height === null ? Infinity : x.height);   // неподтверждённые — сверху
+    txs.sort((x, y) => (hk(x) === hk(y) ? 0 : (hk(y) > hk(x) ? 1 : -1)));
+    return { netKey, name: NETWORKS[netKey].name, ticker: NETWORKS[netKey].ticker, tip, txPage: chain.txPage,
+      txs: txs.slice(0, HISTORY_MAX), complete: complete && txs.length <= HISTORY_MAX, addresses: sc.used.length, problems: [...problems].slice(0, 5) };
+  }
+
+  // Адрес для приёма по номеру — без обозревателя (виден, даже если сеть не отвечает).
+  async function receive(a) {
+    need();
+    await W.init();
+    const netKey = netOf(a), idx = recvIndexOf(a);
+    const s = seed();
+    let watch;
+    try { watch = W.makeWatch(s, netKey); } finally { s.fill(0); }
+    return { receive: watch.at(84, 0, idx).address, index: idx };
+  }
+
+  // Связь с сетью монеты — для значка в углу пульта: отвечают ли обозреватели (номер последнего блока).
+  // Без входа и без ключей: только чтение из сети.
+  async function health(a) {
+    await W.init();
+    const tip = await chainFor(netOf(a)).tip();
+    if (!Number.isFinite(tip) || tip <= 0) throw new Error('сеть не назвала номер последнего блока');
+    return { ok: true, tip };
+  }
+
+  return { login, preview, logout, status, scan, history, receive, health, prepare, send, fingerprintOfPhrase, fundingTx, publishRaw, WALLET_ID };
 }
 
 module.exports = { createUtxoService, WALLET_ID };

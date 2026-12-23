@@ -413,7 +413,8 @@ const msgOf = async (p) => {
       for (const i of r.q.inputs()) await r.q.type(i, WORDS.find(w => !words.includes(w)));
       await r.q.click(/^Проверить$/);
       const others = r.win.seen.filter(x => x.ch !== 'seedui-task' && x.ch !== 'seedui-wordlist');
-      say(others.length >= 2 && others.every(x => !leak(JSON.stringify(x.r), words.join(' '))), 'ответы на проверку записи не содержат слов фразы — только номера');
+      // Имена полей — код, не данные (в BIP-39 есть слова вроде «wrong»): проверяются только значения.
+      say(others.length >= 2 && others.every(x => !leak(JSON.stringify(x.r).replace(/"[A-Za-z_]+":/g, ''), words.join(' '))), 'ответы на проверку записи не содержат слов фразы — только номера');
       r.q.closeByUser(); await rejects(p);
     }
 

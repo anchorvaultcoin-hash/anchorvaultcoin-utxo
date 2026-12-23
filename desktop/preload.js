@@ -40,6 +40,9 @@ contextBridge.exposeInMainWorld('SecureUtxo', {
   login:   (opts) => ipcRenderer.invoke('utxo-login', opts || {}),
   logout:  ()     => ipcRenderer.invoke('utxo-logout', {}),
   balance: (opts) => ipcRenderer.invoke('utxo-balance', opts || {}),
+  receive: (opts) => ipcRenderer.invoke('utxo-receive', opts || {}),
+  health:  (opts) => ipcRenderer.invoke('utxo-health', opts || {}),
+  history: (opts) => ipcRenderer.invoke('utxo-history', opts || {}),
   prepare: (opts) => ipcRenderer.invoke('utxo-prepare', opts || {}),
   send:    (opts) => ipcRenderer.invoke('utxo-send', opts || {}),
 });
@@ -52,7 +55,13 @@ contextBridge.exposeInMainWorld('SecureVault', {
   start:  (opts) => ipcRenderer.invoke('vault-start', opts || {}),
   finish: (opts) => ipcRenderer.invoke('vault-finish', opts || {}),
   cancel: (opts) => ipcRenderer.invoke('vault-cancel', opts || {}),
+  reservePreview: (opts) => ipcRenderer.invoke('vault-reserve-preview', opts || {}),
+  reserveAddress: (opts) => ipcRenderer.invoke('vault-reserve-address', opts || {}),
+  setReserveAddress: (opts) => ipcRenderer.invoke('vault-reserve-address-set', opts || {}),
+  cancelReserveAddress: (opts) => ipcRenderer.invoke('vault-reserve-address-cancel', opts || {}),
+  reserve: (opts) => ipcRenderer.invoke('vault-reserve', opts || {}),
   core:   (opts) => ipcRenderer.invoke('vault-core', opts || {}),
+  watchPlan: (opts) => ipcRenderer.invoke('vault-watchplan', opts || {}),
 });
 
 // Обновления: состояние, ручная проверка, открыть вопрос «Обновить?». Решение,

@@ -18,13 +18,15 @@ name: Настольный пульт
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    # main — выпуск; claude/** — рабочие ветки (сборка для проверки до слияния)
+    branches: [main, 'claude/**']
     paths:
       - 'desktop/**'
       - 'docs/pulse_test_utxo.html'
       - 'docs/ethers.min.js'
       - 'src/vault/keys/entropy.js'
       - '.github/workflows/desktop.yml'
+      - 'test/**'
 
 permissions:
   contents: read

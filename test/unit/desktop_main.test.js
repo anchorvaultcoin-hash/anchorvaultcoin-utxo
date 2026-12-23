@@ -43,6 +43,8 @@ const REQUIRED_CONNECT = [
   'https://ethereum-sepolia-public.nodies.app',
   'https://api.binance.com', 'https://data-api.binance.vision', 'wss://data-stream.binance.vision',
   'wss://stream.binance.com:9443', 'https://api.geckoterminal.com', 'https://api.dexscreener.com',
+  // WalletConnect («Кошелёк телефона»): ретранслятор и проверка подлинности — конкретные узлы, не «wss:» целиком
+  'wss://relay.walletconnect.org', 'wss://relay.walletconnect.com', 'https://verify.walletconnect.org', 'https://verify.walletconnect.com',
 ];
 
 // Подделка electron: только то, чем пользуются main.js и preload.js
@@ -309,7 +311,8 @@ const tick = () => new Promise(r => setTimeout(r, 50));
     {
       const BR = 'http://127.0.0.1:8777';
       const bs = rec.beforeSend || {};
-      say(JSON.stringify(bs.filter) === JSON.stringify({ urls: [BR + '/*'] }), 'onBeforeSendHeaders — только для адресов моста', JSON.stringify(bs.filter));
+      say(JSON.stringify(bs.filter) === JSON.stringify({ urls: [BR + '/*', 'wss://relay.walletconnect.org/*', 'wss://relay.walletconnect.com/*'] }),
+          'onBeforeSendHeaders — только для моста и ретранслятора WalletConnect', JSON.stringify(bs.filter));
       const send = (d) => { let out = null; bs.fn(d, (r) => { out = r; }); return out; };
       const fromFile = { Origin: 'null', 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'cors', Accept: '*/*' };
       const mine = send({ url: BR + '/health', method: 'GET', webContentsId: win.webContents.id, requestHeaders: fromFile });
@@ -325,6 +328,25 @@ const tick = () => new Promise(r => setTimeout(r, 50));
       const elsewhere = send({ url: 'http://127.0.0.1:87770/health', method: 'GET', webContentsId: win.webContents.id, requestHeaders: fromFile });
       say(!!other && !other.requestHeaders && !!noWc && !noWc.requestHeaders && !!elsewhere && !elsewhere.requestHeaders,
           'запрос другого webContents, без webContents и не к мосту — заголовки не трогаются');
+
+      // Ретранслятор WalletConnect: страница с file:// шлёт Origin null —
+      // ретранслятор отвечает 403 (так было в 1.4.0). Окну пульта — адрес сайта.
+      const RL = 'wss://relay.walletconnect.org/?auth=x&projectId=p&ua=u&useOnCloseEvent=true';
+      const wsFile = { Origin: 'file://', 'Sec-WebSocket-Version': '13', 'User-Agent': 'ua' };
+      const rl = send({ url: RL, method: 'GET', webContentsId: win.webContents.id, requestHeaders: wsFile });
+      const rh = (rl && rl.requestHeaders) || {};
+      say(rh.Origin === 'https://anchorvaultcoin.com' && rh['Sec-WebSocket-Version'] === '13' && rh['User-Agent'] === 'ua' &&
+          Object.keys(rh).filter(k => /^origin$/i.test(k)).length === 1 && !('Sec-Fetch-Site' in rh),
+          'ретранслятор WalletConnect, окно пульта: Origin https://anchorvaultcoin.com, прочее как было', JSON.stringify(rh));
+      const rlCom = send({ url: 'wss://relay.walletconnect.com/?x=1', method: 'GET', webContentsId: win.webContents.id, requestHeaders: { origin: 'null' } });
+      say(JSON.stringify(rlCom && rlCom.requestHeaders) === JSON.stringify({ Origin: 'https://anchorvaultcoin.com' }), 'второй адрес ретранслятора (.com), нижний регистр — без дублей');
+      const rlOther = send({ url: RL, method: 'GET', webContentsId: win.webContents.id + 100, requestHeaders: wsFile });
+      const rlNoWc = send({ url: RL, method: 'GET', requestHeaders: wsFile });
+      const fakes = ['wss://relay.walletconnect.org.evil.com/', 'wss://relay.walletconnect.org@evil.com/', 'ws://relay.walletconnect.org/',
+                     'wss://relay.walletconnect.org:444/', 'https://relay.walletconnect.org/', 'wss://evil.com/?relay.walletconnect.org']
+        .map(u => send({ url: u, method: 'GET', webContentsId: win.webContents.id, requestHeaders: wsFile }));
+      say([rlOther, rlNoWc, ...fakes].every(r => !!r && !r.requestHeaders),
+          'другое окно, без webContents и похожие на ретранслятор чужие адреса — заголовки не трогаются');
 
       // Проверка — настоящим мостом (scripts/pult_bridge.js): Host как у
       // моста на 8777, заголовки — те, что уйдут из окна пульта.
@@ -386,10 +408,10 @@ const tick = () => new Promise(r => setTimeout(r, 50));
       on && on[1]({}, { enabled: 1, current: '1.3.2', version: '<img src=x onerror=alert(1)>', url: 'https://evil.example' });
       say(on && got && got.enabled === true && got.current === '1.3.2' && got.version === null && !('url' in got), 'плашка получает только номер версии вида x.y.z; всё прочее отбрасывается', JSON.stringify(got));
       p.rec.invokes.length = 0;
-      say(JSON.stringify(Object.keys(ex.SecureVault || {}).sort()) === JSON.stringify(['cancel', 'core', 'create', 'finish', 'list', 'start']),
-          'SecureVault — список, создание, начать / завершить / отменить вывод, резервная строка; ни фраз, ни ключей');
-      say(JSON.stringify(Object.keys(ex.SecureUtxo || {}).sort()) === JSON.stringify(['balance', 'login', 'logout', 'prepare', 'send', 'status']),
-          'SecureUtxo — вход, выход, баланс, подготовка, отправка, состояние; ни одной функции с фразой или ключом');
+      say(JSON.stringify(Object.keys(ex.SecureVault || {}).sort()) === JSON.stringify(['cancel', 'cancelReserveAddress', 'core', 'create', 'finish', 'list', 'reserve', 'reserveAddress', 'reservePreview', 'setReserveAddress', 'start', 'watchPlan']),
+          'SecureVault — список, создание, начать / завершить / отменить вывод, резервный вывод, резервная строка, строка сторожа; ни фраз, ни ключей');
+      say(JSON.stringify(Object.keys(ex.SecureUtxo || {}).sort()) === JSON.stringify(['balance', 'health', 'history', 'login', 'logout', 'prepare', 'receive', 'send', 'status']),
+          'SecureUtxo — вход, выход, баланс, адрес, связь с сетью, история (чтение), подготовка, отправка, состояние; ни одной функции с фразой или ключом');
       const sw = ['getAddress', 'createWallet', 'importWallet', 'listWallets', 'signTypedData', 'signTransaction', 'deleteWallet'];
       say(JSON.stringify(Object.keys(ex.SecureWallet || {}).sort()) === JSON.stringify([...sw].sort()), 'SecureWallet — семь функций, как в образце');
       say(JSON.stringify(Object.keys(ex.SecureSeed || {}).sort()) === JSON.stringify(['checkUtxoSeed', 'checkWalletSeed', 'createUtxoSeed', 'createWalletSeed', 'restoreAll']), 'SecureSeed — создание и проверка фраз UTXO и кошелька BTC/LTC, единое восстановление; сохранения фразы у страницы нет');

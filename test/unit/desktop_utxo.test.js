@@ -358,8 +358,41 @@ const OTHER = 'legal winner thank year wave sausage worth useful legal winner th
   {
     const b = await svc.scan({ coin: 'btc' });
     say(b.confirmed === '0.0092' && b.coins === 4, `обход нашёл монеты за пределом первых 20 адресов, в taproot и в виде 49 за пробой (${b.confirmed})`);
-    say(b.receive === watch.at(84, 0, 26).address, 'адрес для получения — следующий неиспользованный основного вида');
+    say(b.receive === watch.at(84, 0, 0).address, 'адрес для получения — всегда один и тот же (первый, вид 84): не «прыгает», его можно запомнить');
+    const b3 = await svc.scan({ coin: 'btc', index: 3 });
+    say(b3.receive === watch.at(84, 0, 3).address && b3.receiveIndex === 3 && b3.confirmed === b.confirmed, 'дополнительный адрес №3 — по выбору человека, баланс тот же');
+    const r2 = await svc.receive({ coin: 'btc', index: 2 });
+    say(r2.receive === watch.at(84, 0, 2).address && r2.index === 2, 'адрес по номеру считается без обозревателя');
+    say(await rejects(svc.scan({ coin: 'btc', index: 11 }), /BAD_INDEX/) && await rejects(svc.receive({ coin: 'btc', index: -1 }), /BAD_INDEX/)
+      && await rejects(svc.receive({ coin: 'btc', index: 1.5 }), /BAD_INDEX/), 'больше 10 дополнительных, отрицательный и дробный номер — отказ');
     say(b.sendOpen === true && b.disagree.length === 0, 'тестовая сеть: отправка открыта, источники согласны');
+    // История операций (только чтение): приход на свой адрес, расход наружу, перевод между своими.
+    {
+      const ext = 'tb1qexternalxxxxxxxxxxxxxxxxxxxxxxxxx', vlt = 'tb1qvaultaddrxxxxxxxxxxxxxxxxxxxxxxxx';
+      const TX = {
+        [a84.address]: [
+          { txid: 'a'.repeat(64), height: 100, time: 1700000000, fee: 200n, vin: [{ addr: ext, value: 100200n }], vout: [{ addr: a84.address, value: 100000n }] },
+          { txid: 'b'.repeat(64), height: 290, time: 1700100000, fee: 300n, vin: [{ addr: a84.address, value: 100000n }], vout: [{ addr: vlt, value: 60000n }, { addr: far.address, value: 39700n }] },
+        ],
+        [far.address]: [
+          { txid: 'b'.repeat(64), height: 290, time: 1700100000, fee: 300n, vin: [{ addr: a84.address, value: 100000n }], vout: [{ addr: vlt, value: 60000n }, { addr: far.address, value: 39700n }] },
+          { txid: 'c'.repeat(64), height: null, time: null, fee: 150n, vin: [{ addr: far.address, value: 39700n }], vout: [{ addr: far86.address, value: 39550n }] },
+        ],
+      };
+      const calls = [];
+      chainObj = { ...fakeChain(M), addressTxs: async (addr) => { calls.push(addr); return { src: 'a', txs: TX[addr] || [], complete: true, errors: [] }; } };
+      const h = await svc.history({ coin: 'btc' });
+      const by = Object.fromEntries(h.txs.map(t => [t.txid[0], t]));
+      say(h.txs.length === 3 && h.complete === true && h.txPage === 'https://mempool.space/signet/tx/' && h.tip === 300,
+        'история: три операции, у каждой ссылка на обозреватель', JSON.stringify(h.txs.map(t => [t.txid[0], t.kind, t.amount])));
+      say(by.a.kind === 'in' && by.a.amount === '0.001' && by.a.fee === null && by.a.conf === 201 && by.a.from[0] === ext,
+        'приход: сумма, подтверждения от высоты, отправитель; комиссию платил не кошелёк');
+      say(by.b.kind === 'out' && by.b.amount === '-0.000603' && by.b.fee === '0.000003' && by.b.to.length === 1 && by.b.to[0] === vlt,
+        'расход: минус ушедшее наружу (с комиссией), сдача не считается, получатель — чужой адрес (страница узнаёт в нём сейф)');
+      say(by.c.kind === 'self' && by.c.conf === 0 && h.txs[0].txid === 'c'.repeat(64), 'между своими адресами — «свой перевод»; неподтверждённая — сверху, 0 подтверждений');
+      say(calls.length === h.addresses && calls.includes(a84.address) && !JSON.stringify(h).match(/[0-9a-f]{128}/), 'спрашиваются только адреса из обхода; в ответе нет ни сида, ни ключей');
+      chainObj = fakeChain(M);
+    }
     const second = JSON.parse(JSON.stringify(M, (k, v) => typeof v === 'bigint' ? v.toString() : v));
     for (const k of Object.keys(second)) second[k] = second[k].map(u => ({ ...u, value: BigInt(u.value) }));
     second[far.address] = [];
@@ -410,11 +443,14 @@ const OTHER = 'legal winner thank year wave sausage worth useful legal winner th
     const ethStore = createWalletStore({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'uwe-')), backend, platform: 'linux' });
     const svc2 = createUtxoService({ store: mkStore(), chainFor: () => fakeChain(M), confirm: async () => true });
     const h = createHandlers({ store: ethStore, seeds: seedsMod, confirm: async () => true, seedWindow, utxo: svc2 });
-    say(['utxo-status', 'utxo-login', 'utxo-logout', 'utxo-balance', 'utxo-prepare', 'utxo-send'].every(c => CHANNELS.includes(c) && typeof h[c] === 'function'), 'каналы utxo-* есть и обслуживаются');
+    say(['utxo-status', 'utxo-login', 'utxo-logout', 'utxo-balance', 'utxo-health', 'utxo-prepare', 'utxo-send'].every(c => CHANNELS.includes(c) && typeof h[c] === 'function'), 'каналы utxo-* есть и обслуживаются');
     say(await rejects(h['utxo-login']({ mnemonic: ABANDON }), /не принимается/), 'фразу со страницы вход не принимает');
     say(await rejects(h['utxo-prepare']({ coin: 'btc', to: DEST, amount: '0.001', mnemonic: 'x' }), /не принимается/), 'и подготовка тоже');
     say(await rejects(h['utxo-balance']({ coin: 'eth' }), /btc или ltc/), 'монета проверяется');
     say(await rejects(h['utxo-balance']({ coin: 'btc', mainnet: 'yes' }), /true или false/), 'признак сети проверяется');
+    say(await rejects(h['utxo-health']({ coin: 'eth' }), /btc или ltc/), 'значок сети: монета проверяется');
+    const hl = await h['utxo-health']({ coin: 'btc', mainnet: false });
+    say(hl && hl.ok === true && hl.tip === 300, 'значок сети: обозреватели ответили — номер блока, без входа и ключей', JSON.stringify(hl));
     say(await rejects(h['utxo-prepare']({ coin: 'btc', to: DEST, amount: 0.001 }), /строкой/), 'сумма числом — отказ');
     const login = h['utxo-login']({ lang: 'ru' });
     await new Promise(r => setTimeout(r, 10));

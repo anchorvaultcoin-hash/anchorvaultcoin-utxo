@@ -94,6 +94,6 @@ other recipients of the licensed work to be provided by Licensor:
 
 -----------------------------------------------------------------------------
 
-Note: Imported OpenZeppelin contracts within this repository (files under
-`lib/openzeppelin-contracts/`) are licensed separately under the MIT License
-and are NOT subject to the terms of this Business Source License.
+Note: third-party components included in this repository are licensed separately
+by their authors and are NOT subject to the terms of this Business Source
+License. See THIRD_PARTY_NOTICES.md.

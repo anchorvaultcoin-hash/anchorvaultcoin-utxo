@@ -142,7 +142,7 @@ function decodeCore(text) {
   try { decoded = bech32m.decode(s.toLowerCase(), NO_LIMIT); }
   catch (e) { throw new CoreError('CHECKSUM', `строка ядра повреждена: ${e.message}`); }
   if (decoded.prefix !== HRP)
-    throw new CoreError('BAD_PREFIX', `это не ядро резерва AnchorVault (префикс «${decoded.prefix}»)`);
+    throw new CoreError('BAD_PREFIX', `это не ядро резерва AnchorVaultCoin (префикс «${decoded.prefix}»)`);
 
   let payload;
   try {

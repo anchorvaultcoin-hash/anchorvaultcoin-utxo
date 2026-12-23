@@ -9,8 +9,12 @@
 // транзакции (txid — хеш этих байтов), подпись же обязуется суммами входов —
 // подсунутое число дало бы просто недействительную транзакцию. Что он может —
 // соврать о балансе или спрятать монету. Против этого:
-//   * у Bitcoin два независимых обозревателя, ответы сравниваются: тратятся
-//     только монеты, которые подтверждают ОБА; расхождение показывается;
+//   * у Bitcoin пять независимых обозревателей (mempool.bitaroo.net, btcscan.org,
+//     mempool.emzy.de, blockstream.info, mempool.space): 10.12.2026 у пользователя
+//     mempool.space был недоступен, а blockstream.info и mempool.emzy.de резали
+//     запросы (429) — с тремя BTC не подключался вовсе. Ответы сравниваются:
+//     тратятся только монеты, которые подтверждают ВСЕ ответившие; расхождение
+//     показывается;
 //   * у каждого источника проверяется генезис: это действительно та сеть;
 //   * адреса источников зашиты здесь, страница их не задаёт;
 //   * ответы ограничены по времени и размеру, перенаправления запрещены.
@@ -18,7 +22,8 @@
 'use strict';
 
 const SOURCES = Object.freeze({
-  'btc-mainnet': Object.freeze(['https://mempool.space/api', 'https://blockstream.info/api']),
+  'btc-mainnet': Object.freeze(['https://mempool.bitaroo.net/api', 'https://btcscan.org/api', 'https://mempool.emzy.de/api',
+                                'https://blockstream.info/api', 'https://mempool.space/api']),
   'btc-signet': Object.freeze(['https://mempool.space/signet/api', 'https://blockstream.info/signet/api']),
   'ltc-mainnet': Object.freeze(['https://litecoinspace.org/api']),
   'ltc-testnet4': Object.freeze(['https://litecoinspace.org/testnet/api']),
@@ -32,8 +37,10 @@ const TX_PAGE = Object.freeze({
 });
 
 const TIMEOUT_MS = 20000;
+const FEE_SANE_MAX = 500;         // выше — не оценка, а сбой источника (тот же предел, что LIMITS.MAX_RATE)
 const MAX_JSON = 1 << 20;            // 1 МиБ
 const MAX_RAW = 8 << 20;             // байты транзакции в hex
+const MAX_TXS = 8 << 20;             // страница истории адреса: 25 транзакций со свидетелями
 const PARALLEL = 6;                  // одновременных запросов к одному источнику
 const RETRIES = 3;
 const DOWN_MS = 5 * 60_000;          // не ответивший источник пропускается столько, пока есть другой
@@ -50,6 +57,24 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const isCount = (v) => Number.isSafeInteger(v) && v >= 0;
 
 function host(base) { try { return new URL(base).host; } catch { return base; } }
+
+// Тело ответа — с пределом ПО ХОДУ чтения: огромный ответ обрывается сразу, а не после загрузки в память.
+async function readCapped(res, limit, name) {
+  const tooBig = () => new ChainError('TOO_BIG', `${name}: слишком большой ответ`);
+  if (!res.body || typeof res.body.getReader !== 'function') { const t = await res.text(); if (t.length > limit) throw tooBig(); return t; }
+  const reader = res.body.getReader(), parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) { try { await reader.cancel(); } catch (_) { /* уже закрыт */ } throw tooBig(); }
+    parts.push(value);
+  }
+  const all = new Uint8Array(size); let off = 0;
+  for (const p of parts) { all.set(p, off); off += p.byteLength; }
+  return new TextDecoder().decode(all);
+}
 
 // Простой семафор на источник: обозреватели режут тех, кто стучится толпой.
 function limiter(n) {
@@ -98,8 +123,7 @@ function createChain({ netKey, genesis, fetch: fetchFn = globalThis.fetch, sourc
           if (method !== 'GET') break;
           await wait(500 * (attempt + 1)); continue;
         }
-        const text = await res.text();
-        if (text.length > limit) throw new ChainError('TOO_BIG', `${src.name}: слишком большой ответ`);
+        const text = await readCapped(res, limit, src.name);
         if (res.status === 429 || res.status >= 500) {
           lastErr = new ChainError('BUSY', `${src.name}: ответ ${res.status}${text ? ' — ' + text.slice(0, 120) : ''}`);
           if (method !== 'GET') break;
@@ -205,6 +229,54 @@ function createChain({ netKey, genesis, fetch: fetchFn = globalThis.fetch, sourc
     return all(async (src) => utxoList(await request(src, `/address/${addr}/utxo`), src.name));
   }
 
+  // ИСТОРИЯ АДРЕСА (только чтение, для экрана «История операций»): Esplora
+  // /address/:a/txs — неподтверждённые и первые 25 подтверждённых, дальше
+  // /address/:a/txs/chain/:последний_txid. Спрашивается быстрый источник, при сбое
+  // следующий — как поиск адресов. Источник может только скрыть операцию (человек
+  // увидит меньше); денег эти данные не касаются — монеты к отправке сверяются в utxos.
+  function txList(j, name) {
+    if (!Array.isArray(j) || j.length > 100) throw new ChainError('BAD_REPLY', `${name}: неожиданный список транзакций`);
+    const io = (x, k) => (x && x[k] && typeof x[k].scriptpubkey_address === 'string' ? x[k].scriptpubkey_address : null);
+    return j.map(tx => {
+      if (!tx || typeof tx.txid !== 'string' || !TX_RE.test(tx.txid) || !Array.isArray(tx.vin) || !Array.isArray(tx.vout) || !tx.status || typeof tx.status.confirmed !== 'boolean')
+        throw new ChainError('BAD_REPLY', `${name}: транзакция описана неверно`);
+      const height = tx.status.confirmed ? tx.status.block_height : null;
+      const time = tx.status.confirmed ? tx.status.block_time : null;
+      if (tx.status.confirmed && !(isCount(height) && height > 0 && isCount(time))) throw new ChainError('BAD_REPLY', `${name}: у транзакции нет блока`);
+      const vin = tx.vin.map(v => {
+        if (v && v.is_coinbase) return { addr: null, value: 0n };
+        if (!v || !v.prevout || !isCount(v.prevout.value)) throw new ChainError('BAD_REPLY', `${name}: вход описан неверно`);
+        return { addr: io(v, 'prevout'), value: BigInt(v.prevout.value) };
+      });
+      const vout = tx.vout.map(o => {
+        if (!o || !isCount(o.value)) throw new ChainError('BAD_REPLY', `${name}: выход описан неверно`);
+        return { addr: typeof o.scriptpubkey_address === 'string' ? o.scriptpubkey_address : null, value: BigInt(o.value) };
+      });
+      return { txid: tx.txid, height, time, fee: isCount(tx.fee) ? BigInt(tx.fee) : null, vin, vout };
+    });
+  }
+  async function addressTxs(addr, { maxPages = 20 } = {}) {
+    if (!ADDR_RE.test(addr)) throw new ChainError('BAD_ADDRESS', 'недопустимый адрес');
+    const order = srcs.filter(s => s.checked !== false).sort((a, b) => (isDown(a) - isDown(b)) || ((a.lat ?? 1e9) - (b.lat ?? 1e9)));
+    const errors = [];
+    for (const src of order) {
+      try {
+        await checked(src, true);
+        const out = [], seen = new Set();
+        let page = txList(await request(src, `/address/${addr}/txs`, { skipIfDown: true, limit: MAX_TXS }), src.name);
+        for (let n = 0; ; n++) {
+          let lastConf = null;
+          for (const t of page) { if (!seen.has(t.txid)) { seen.add(t.txid); out.push(t); } if (t.height !== null) lastConf = t.txid; }
+          const conf = page.filter(t => t.height !== null).length;
+          if (conf < 25 || !lastConf) return { src: src.name, txs: out, complete: true, errors };
+          if (n + 1 >= maxPages) return { src: src.name, txs: out, complete: false, errors };
+          page = txList(await request(src, `/address/${addr}/txs/chain/${lastConf}`, { skipIfDown: true, limit: MAX_TXS }), src.name);
+        }
+      } catch (e) { errors.push(e instanceof ChainError ? e.message : String(e && e.message || e)); }
+    }
+    throw new ChainError('ALL_DOWN', 'обозреватели не отвечают: ' + errors.join('; '));
+  }
+
   // Байты транзакции: годится ответ любого источника — их сверяет с txid кошелёк.
   async function rawTx(txid) {
     if (!TX_RE.test(txid)) throw new ChainError('BAD_TXID', 'недопустимый txid');
@@ -235,7 +307,11 @@ function createChain({ netKey, genesis, fetch: fetchFn = globalThis.fetch, sourc
       if (fast === null || normal === null || slow === null) throw new ChainError('BAD_REPLY', `${src.name}: нет оценки комиссии`);
       return { fast, normal, slow };
     }));
-    const up = (k) => Math.max(1, Math.ceil(Math.max(...rs.map(r => r.value[k]))));
+    // Оценка одного источника бывает абсурдной (так Blockstream в signet отдаёт 1999 сат/вБ
+    // при пустых блоках). Такая оценка отбрасывается, если другой источник даёт разумную.
+    const sane = rs.filter(r => r.value.normal <= FEE_SANE_MAX);
+    const use = sane.length ? sane : rs;
+    const up = (k) => Math.max(1, Math.ceil(Math.max(...use.map(r => r.value[k]))));
     return { fast: up('fast'), normal: up('normal'), slow: up('slow') };
   }
 
@@ -261,7 +337,7 @@ function createChain({ netKey, genesis, fetch: fetchFn = globalThis.fetch, sourc
     return request(src, path, opts);
   }
 
-  return { netKey, sources: srcs.map(s => s.name), tip, address, addressFast, utxos, rawTx, feeRates, broadcast, call, txPage: TX_PAGE[netKey] || null };
+  return { netKey, sources: srcs.map(s => s.name), tip, address, addressFast, addressTxs, utxos, rawTx, feeRates, broadcast, call, txPage: TX_PAGE[netKey] || null };
 }
 
 module.exports = { createChain, SOURCES, TX_PAGE, ChainError };
