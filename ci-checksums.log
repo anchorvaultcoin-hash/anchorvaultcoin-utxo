@@ -1,0 +1,15 @@
+версия 1.6.1
+dddf5c1cd41ff612245881c03e31a94b04012690ef5f8b8d83cea6ad89cb1747  AnchorVaultCoin-UTXO-1.6.1-mac-arm64.dmg
+3da7196eba7f2ae2f8037ea3b7026d5ef7eac319fbe266b1b3495cde5365cea0  AnchorVaultCoin-UTXO-1.6.1-mac-x64.dmg
+total 426512
+drwxr-xr-x  11 runner  staff        352 Dec 30 19:22 .
+drwxr-xr-x  22 runner  staff        704 Dec 30 19:21 ..
+drwxr-xr-x   3 runner  staff         96 Dec 30 19:21 .icon-icns
+-rw-r--r--@  1 runner  staff   95407138 Dec 30 19:22 AnchorVaultCoin-UTXO-1.6.1-mac-arm64.dmg
+-rw-r--r--   1 runner  staff     120251 Dec 30 19:21 AnchorVaultCoin-UTXO-1.6.1-mac-arm64.dmg.blockmap
+-rw-r--r--@  1 runner  staff  107069442 Dec 30 19:21 AnchorVaultCoin-UTXO-1.6.1-mac-x64.dmg
+-rw-r--r--   1 runner  staff     128557 Dec 30 19:21 AnchorVaultCoin-UTXO-1.6.1-mac-x64.dmg.blockmap
+-rw-r--r--   1 runner  staff       2294 Dec 30 19:21 builder-debug.yml
+drwxr-xr-x   3 runner  staff         96 Dec 30 19:21 mac
+drwxr-xr-x   3 runner  staff         96 Dec 30 19:21 mac-arm64
+-rw-r--r--   1 runner  staff        212 Dec 30 19:22 SHA256SUMS

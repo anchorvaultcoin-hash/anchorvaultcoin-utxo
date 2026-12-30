@@ -1,0 +1,14 @@
+total 395488
+drwxr-xr-x   7 runner  staff       224 Dec 30 19:22 .
+drwxr-xr-x  12 runner  staff       384 Dec 30 19:22 ..
+-rw-r--r--@  1 runner  staff  95407138 Dec 30 19:22 AnchorVaultCoin-UTXO-1.6.1-mac-arm64.dmg
+-rw-r--r--   1 runner  staff  99614720 Dec 30 19:22 AnchorVaultCoin-UTXO-1.6.1-mac-x64.dmg.part-1-of-2
+-rw-r--r--   1 runner  staff   7454722 Dec 30 19:22 AnchorVaultCoin-UTXO-1.6.1-mac-x64.dmg.part-2-of-2
+-rw-r--r--   1 runner  staff       212 Dec 30 19:22 SHA256SUMS
+-rw-r--r--   1 runner  staff        41 Dec 30 19:22 SOURCE-COMMIT.txt
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File AnchorVaultCoin-UTXO-1.6.1-mac-arm64.dmg is 90.99 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: File AnchorVaultCoin-UTXO-1.6.1-mac-x64.dmg.part-1-of-2 is 95.00 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+To https://github.com/anchorvaultcoin-hash/anchorvaultcoin-utxo
+ + 9289bc8...ee1b81f HEAD -> desktop-dist/macOS (forced update)

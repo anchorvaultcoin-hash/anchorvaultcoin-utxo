@@ -1,0 +1,7 @@
+итог: success
+запуск: 52819549955
+коммит: 6594753a2fed8770b074644b7279332361d0fe47
+шаги: зависимости=success копия=success сборка=success суммы=success обновление=success выкладка=success
+Darwin iad11-ei415-bce00e95-d79b-4e87-973d-0fec5982e397-92579EC30584.local 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE arm64
+v22.24.0
+10.9.9

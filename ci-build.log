@@ -1,0 +1,71 @@
+  • electron-builder  version=26.18.0 os=25.6.0
+  • loaded configuration  file=package.json ("build" field)
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=darwin arch=x64 electron=45.8.2 appOutDir=dist/mac
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac
+  • searching for node modules  pm=npm searchDir=/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop
+  • duplicate dependency references  dependencies=["@noble/curves@2.4.0","@noble/curves@2.4.0"]
+  • downloaded      label=icons-bundle.tar.gz progress=100%
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/app_shim_loader
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/app_shim_loader
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (Plugin).app
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (Renderer).app
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (Plugin).app
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (Renderer).app
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (GPU).app
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (GPU).app
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper.app
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper.app
+/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app: valid on disk
+/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app: satisfies its Designated Requirement
+  • подпись ad-hoc поставлена: /Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac/AnchorVaultCoin-UTXO.app
+  • skipped macOS application code signing  reason=, see https://electron.build/code-signing CSC_IDENTITY_AUTO_DISCOVERY=false
+  • building        target=DMG arch=x64 file=dist/AnchorVaultCoin-UTXO-1.6.1-mac-x64.dmg
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=darwin arch=arm64 electron=45.8.2 appOutDir=dist/mac-arm64
+  • downloaded      label=electron progress=100%
+  • downloaded      label=dmgbuild-bundle-arm64-75c8a6c.tar.gz progress=100%
+  • downloaded electron zip extracted successfully  output=/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64
+  • searching for node modules  pm=npm searchDir=/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop
+  • duplicate dependency references  dependencies=["@noble/curves@2.4.0","@noble/curves@2.4.0"]
+/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app: replacing existing signature
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/app_shim_loader
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/app_shim_loader
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/Helpers/chrome_crashpad_handler
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Electron Framework.framework/Versions/Current/.
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (Plugin).app
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (Renderer).app
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (Renderer).app
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (Plugin).app
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Mantle.framework/Versions/Current/.
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/Squirrel.framework/Versions/Current/.
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/ReactiveObjC.framework/Versions/Current/.
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper.app
+--prepared:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (GPU).app
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper.app
+--validated:/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app/Contents/Frameworks/AnchorVaultCoin-UTXO Helper (GPU).app
+/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app: valid on disk
+/Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app: satisfies its Designated Requirement
+  • подпись ad-hoc поставлена: /Users/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/mac-arm64/AnchorVaultCoin-UTXO.app
+  • skipped macOS application code signing  reason=, see https://electron.build/code-signing CSC_IDENTITY_AUTO_DISCOVERY=false
+  • building        target=DMG arch=arm64 file=dist/AnchorVaultCoin-UTXO-1.6.1-mac-arm64.dmg
+  • building block map  blockMapFile=dist/AnchorVaultCoin-UTXO-1.6.1-mac-x64.dmg.blockmap
+  • building block map  blockMapFile=dist/AnchorVaultCoin-UTXO-1.6.1-mac-arm64.dmg.blockmap
+  • образ сжат LZMA: AnchorVaultCoin-UTXO-1.6.1-mac-x64.dmg
+  • образ сжат LZMA: AnchorVaultCoin-UTXO-1.6.1-mac-arm64.dmg
