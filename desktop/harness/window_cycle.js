@@ -146,7 +146,8 @@ app.on('browser-window-created', (_e, w) => {
 
 // ── путь ───────────────────────────────────────────────────────────────────
 let page = null, win = null;
-const shot = async (name) => { try { fs.writeFileSync(path.join(OUT, `${name}.png`), (await win.webContents.capturePage()).toPNG()); } catch (e) { errors.push(`снимок: ${e.message}`); } };
+// Без видеокарты (машина сборки) движок иногда отказывает в кадре: просим снова. Окно, которое не рисуется и через 5 секунд, это уже ошибка.
+const shot = async (name) => { for (let k = 0; ; k++) try { fs.writeFileSync(path.join(OUT, `${name}.png`), (await win.webContents.capturePage()).toPNG()); return; } catch (e) { if (k >= 9) { errors.push(`снимок: ${e.message}`); return; } await new Promise((r) => setTimeout(r, 500)); } };
 const outAddr = (nk) => E.btc.p2wpkh(E.secp256k1.getPublicKey(E.entropy.secureRandom(32), true), NETWORKS[nk]).address;
 const outTr = (nk) => E.btc.p2tr(E.secp256k1.getPublicKey(E.entropy.secureRandom(32), true).slice(1), undefined, NETWORKS[nk]).address;
 const rounds = async () => { for (;;) { const r = await vault.watchAll(); if (r.events) return r.events; await wait(100); } };
