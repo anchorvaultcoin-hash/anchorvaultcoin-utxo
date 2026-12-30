@@ -1,0 +1,12 @@
+версия 1.6.1
+25288f8dd994655ee26bbb981471494ccc9d5d3665cd0cfe9368781fcafbd3a8  AnchorVaultCoin-UTXO-1.6.1-win-x64.exe
+db1751a3772792a2d0e60084a385d4e37c3452cfa8a638392b5d6b2eee8eeb5e  AnchorVaultCoin-UTXO-1.6.1-win-x64.zip
+total 233965
+drwxr-xr-x 1 runneradmin 197121         0 Dec 30 19:14 .
+drwxr-xr-x 1 runneradmin 197121         0 Dec 30 19:11 ..
+drwxr-xr-x 1 runneradmin 197121         0 Dec 30 19:11 .icon-ico
+-rwxr-xr-x 1 runneradmin 197121 100450352 Dec 30 19:14 AnchorVaultCoin-UTXO-1.6.1-win-x64.exe
+-rw-r--r-- 1 runneradmin 197121 139101333 Dec 30 19:12 AnchorVaultCoin-UTXO-1.6.1-win-x64.zip
+-rw-r--r-- 1 runneradmin 197121       210 Dec 30 19:14 SHA256SUMS
+-rw-r--r-- 1 runneradmin 197121      7779 Dec 30 19:14 builder-debug.yml
+drwxr-xr-x 1 runneradmin 197121         0 Dec 30 19:11 win-unpacked

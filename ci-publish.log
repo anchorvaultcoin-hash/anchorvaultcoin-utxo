@@ -1,0 +1,15 @@
+total 233954
+drwxr-xr-x 1 runneradmin 197121        0 Dec 30 19:15 .
+drwxr-xr-x 1 runneradmin 197121        0 Dec 30 19:15 ..
+-rwxr-xr-x 1 runneradmin 197121 99614720 Dec 30 19:15 AnchorVaultCoin-UTXO-1.6.1-win-x64.exe.part-1-of-2
+-rw-r--r-- 1 runneradmin 197121   835632 Dec 30 19:15 AnchorVaultCoin-UTXO-1.6.1-win-x64.exe.part-2-of-2
+-rw-r--r-- 1 runneradmin 197121 99614720 Dec 30 19:15 AnchorVaultCoin-UTXO-1.6.1-win-x64.zip.part-1-of-2
+-rw-r--r-- 1 runneradmin 197121 39486613 Dec 30 19:15 AnchorVaultCoin-UTXO-1.6.1-win-x64.zip.part-2-of-2
+-rw-r--r-- 1 runneradmin 197121      210 Dec 30 19:15 SHA256SUMS
+-rw-r--r-- 1 runneradmin 197121       41 Dec 30 19:15 SOURCE-COMMIT.txt
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File AnchorVaultCoin-UTXO-1.6.1-win-x64.exe.part-1-of-2 is 95.00 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: File AnchorVaultCoin-UTXO-1.6.1-win-x64.zip.part-1-of-2 is 95.00 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+To https://github.com/anchorvaultcoin-hash/anchorvaultcoin-utxo
+ + a36af70...46e67a3 HEAD -> desktop-dist/Windows (forced update)

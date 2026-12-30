@@ -1,0 +1,7 @@
+итог: success
+запуск: 52819549955
+коммит: 6594753a2fed8770b074644b7279332361d0fe47
+шаги: зависимости=success копия=success сборка=success суммы=success обновление=success выкладка=success
+MINGW64_NT-10.0-26100 runnervm8z2it 3.6.12-d25c02bd.x86_64 2026-11-13 15:51 UTC x86_64 Msys
+v22.24.0
+10.9.9

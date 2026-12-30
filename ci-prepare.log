@@ -1,0 +1,10 @@
+── подготовка desktop/ ──
+  src\vault\keys\entropy.js → desktop\lib\vendor\entropy.js
+  src\vault\network_rules\networks.js → desktop\lib\vendor\networks.js
+  docs\ethers.min.js → внутрь страницы
+  docs\pulse_test_utxo.html → desktop\www\pulse_test_utxo.html (CSP настольной версии)
+  docs\walletconnect-provider.min.js → desktop\www\walletconnect-provider.min.js
+  src/vault → desktop/lib/vendor/vault_engine.js, setup_signer_child.js (esbuild)
+  docs\RELEASE_PUBKEY.txt → desktop\lib\vendor\release_pubkey.txt
+  desktop\icon.png → desktop\build\icons\512x512.png
+готово
