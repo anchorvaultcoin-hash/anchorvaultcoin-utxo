@@ -445,7 +445,7 @@ const pays = cut('/* Сколько уйдёт, комиссия и скольк
     const kit = (fields, S, w, said, did, extra = {}) => new Function('ethers', 'S', 'C', '$', 'window', 't', 'tl', 'toast', 'cdlg', 'txc', 'curTok', 'emTo', 'readEm', 'perr', 'adrBox', 'adrSink', 'adrUse', 'rcpReady', 'doneGo', 'emSure', 'checkBalance', 'ERC20', 'buildDom', 'T712',
       cut('const E=s=>', '\n') + '\n' + cut('function txDetails(obj) {', '\n}\n') + '\n}\n' + cut('function chainNow(){', '\n') + '\n' + cut('const adrKey=', '\n') + '\n' + cut('const emNo=', '\n') + '\n' + pays + forms + cut('const rcpBox=', '\n') + '\n'
         + ['dDep', 'dWd', 'dTr', 'dInitTr', 'dPanic', 'dEC', 'dRS', 'dEA', 'dRK', 'dTL', 'dVL'].map((n) => cut('window.' + n + '=', '\n};\n') + '\n};\n').join('') + 'return { SIGN_CFG, sigMark, formOf, payRows, payAll, amtOf, tr };')(
-      { ...require('ethers').ethers, verifyTypedData: () => A1, Contract: class { async allowance() { return 10n ** 30n; } } }, S, {}, (i) => (i === 'page' ? 'раздел' : fields[i] || null), w, (k) => k, (ru) => ru, (m) => said.push(m), async (ti, body) => { did.push('вопрос'); (extra.asked = extra.asked || []).push(body); return extra.yes === true; },
+      { ...require('../../desktop/node_modules/ethers').ethers, verifyTypedData: () => A1, Contract: class { async allowance() { return 10n ** 30n; } } }, S, {}, (i) => (i === 'page' ? 'раздел' : fields[i] || null), w, (k) => k, (ru) => ru, (m) => said.push(m), async (ti, body) => { did.push('вопрос'); (extra.asked = extra.asked || []).push(body); return extra.yes === true; },
       async (n, go, det) => { did.push('операция'); extra.det = det; if (extra.yes) await go(); return extra.yes ? {} : null; }, () => ({ address: A1 }), async () => `КУДА ${A3}`, async () => ({ em: extra.em || A3 }), String, async (l, a) => `${l}=${a}`, extra.sink || (() => false), (x) => did.push('запомнен ' + x), async () => true,
       async (rc, name) => { if (rc) did.push('в ' + name); }, async () => true, async () => true, [], async () => ({}), {});
     const box4 = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v, dataset: {} }]));
@@ -488,7 +488,7 @@ const pays = cut('/* Сколько уйдёт, комиссия и скольк
 
     // Сколько уйдёт, комиссия и сколько придёт: видно в вопросе до подтверждения, у каждого способа — своя.
     {
-      const bad = [], amount = 1234567n, sum = (bps) => { const fee = amount * BigInt(bps) / 10000n, n = (x) => require('ethers').ethers.formatUnits(x, 6); return [n(amount), n(fee), n(amount - fee)]; };
+      const bad = [], amount = 1234567n, sum = (bps) => { const fee = amount * BigInt(bps) / 10000n, n = (x) => require('../../desktop/node_modules/ethers').ethers.formatUnits(x, 6); return [n(amount), n(fee), n(amount - fee)]; };
       for (const [n, bps, inn] of [['dWd', 50, 'pay_in'], ['dInitTr', 50, 'pay_in_rcp'], ['dTr', 50, 'pay_in_rcp'], ['dEC', 500, 'pay_in'], ['dRS', 1000, 'pay_in'], ['dEA', 1500, 'pay_in'], ['dPanic', 2000, 'pay_in'], ['dDep', 150, 'open_net']]) {
         const [op, more] = STEP2[n] || ['', { da: '1,234567' }], x = { yes: true }, sent = [], did = [], w = {}, S = { user: OWN4, vid: 7n, lang: 'ru', prov: {}, vd: { token: A1, dec: 6, sym: 'USDT', amount, level: 1 }, vlt: new Proxy({}, { get: (_x, k) => async (...a) => { sent.push(k); } }) }, f = box4({ ...more, ...(n === 'dWd' ? { wa: '1,234567' } : {}) }), P = kit(f, S, w, [], did, x);
         if (op) { const c = P.SIGN_CFG[op]; f[c.sig] = { value: '0x1', dataset: { paramsHash: P.sigMark(S.user, S.vid, c.build().msg) } }; f[c.dl] = { value: later, dataset: {} }; }
@@ -619,7 +619,7 @@ const pays = cut('/* Сколько уйдёт, комиссия и скольк
 
   // ── узлы Ethereum: мёртвый, занятый, отставший и лживый узел не мешают; отказ контракта виден до отправки ──
   {
-    const { ethers } = require('ethers');
+    const { ethers } = require('../../desktop/node_modules/ethers');
     const words = cut('const ERRS={', '\nconst S={'), signer = cut('class SecureWalletSigner {', '\n}\n') + '\n}\n' + cut('const adrKey=', '\n') + '\n' + cut('class PhoneSigner extends SecureWalletSigner {', '\n}\n') + '\n}\n';
     const gasBig = cut('const GAS_BIG =', '\n');
     const make = (pool, window, S = {}, cdlg = async () => true, page = {}) => new Function('ethers', 'tl', 't', 'RPC_POOL', 'window', 'S', 'cdlg', 'NET_CHAIN', 'ETH_NET', 'createProvider', 'C', 'ABI', 'ERC20', 'lsGet', 'lsSet', '$', 'document', 'toast', 'setLH',
@@ -817,7 +817,7 @@ const pays = cut('/* Сколько уйдёт, комиссия и скольк
 
   // ── адрес перед глазами: целиком, с отметкой «знаком / новый / похож на подмену» ──
   if (html.includes('const adrKey=')) {
-    const { ethers } = require('ethers');
+    const { ethers } = require('../../desktop/node_modules/ethers');
     const A = (x) => ethers.getAddress('0x' + x), OWN = A('1111'.repeat(9) + 'aaaa'), MAIN = A('2222'.repeat(9) + 'bbbb'), REC = A('3333'.repeat(9) + 'cccc'), EM = A('4444'.repeat(9) + 'dddd'), OLD = A('5e5f' + '0123'.repeat(8) + 'eabc');
     const FAKE = A('5e5f' + '9876'.repeat(8) + 'eabc'), NEW = A('77ab'.repeat(10)), BTC = 'bc1q' + 'w508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4', RES = 'bc1q' + 'ar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq', BFAKE = 'bc1q' + 'ar0zzzz7xfkvy5l643lydnw9re59gtzzwf5mdq';
     const CON = A('6666'.repeat(10)), TOKEN = A('8888'.repeat(9) + 'eeee');
@@ -898,7 +898,7 @@ const pays = cut('/* Сколько уйдёт, комиссия и скольк
 
   // ── сторож аварийного адреса: вор с одним кошельком назначает свой адрес и ждёт 7 дней ──
   {
-    const { ethers } = require('ethers'), Z = '0x' + '0'.repeat(40), A = (x) => ethers.getAddress('0x' + x);
+    const { ethers } = require('../../desktop/node_modules/ethers'), Z = '0x' + '0'.repeat(40), A = (x) => ethers.getAddress('0x' + x);
     const ME = A('1111'.repeat(9) + 'aaaa'), OLD = A('5e5f' + '0123'.repeat(8) + 'eabc'), NEW = A('77ab'.repeat(10)), LIKE = A('5e5f' + '9876'.repeat(8) + 'eabc'), MAIN = A('2222'.repeat(9) + 'bbbb'), B = A('6666'.repeat(10));
     const lab = {}; for (const m of html.matchAll(/^\s*(ew_\w+):\{ru:"([^"]*)",en:"([^"]*)",zh:"([^"]*)"\},?$/gm)) lab[m[1]] = [m[2], m[3], m[4]];
     say(Object.keys(lab).length === 21 && Object.values(lab).every((x) => x.every(Boolean) && !/[а-яё]/i.test(x[1] + x[2])) && ['ew_plan'].every((k) => lab[k].every((x) => x.includes('{date}'))) && ['ew_done_no', 'ew_notyours'].every((k) => lab[k].every((x) => x.includes('{any}'))), 'тексты тревоги — на трёх языках', Object.keys(lab).join());

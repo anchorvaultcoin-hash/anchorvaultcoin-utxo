@@ -104,7 +104,7 @@ say(/const UW_RECV_MAX=10;/.test(html) && /data-click="uwNewAddr\(\)"/.test(html
   say(/Map<String, Esplora> chains/.test(W('WatchRunner.java')) && /chains\.put\(e\.plan\.net, chain = new Esplora\(e\.plan\.net\)\)/.test(W('WatchRunner.java')),
     'сторож Android: на весь обход один набор обозревателей — молчащий сайт ждём один раз, а не на каждом сейфе');
   {
-    const eth = W('EthWatch.java'), run = W('WatchRunner.java'), bell = W('WatchNotifier.java'), { ethers } = require('ethers');
+    const eth = W('EthWatch.java'), run = W('WatchRunner.java'), bell = W('WatchNotifier.java'), { ethers } = require('../../desktop/node_modules/ethers');
     const page = (html.match(/^ {2}CONTRACT: '(0x[0-9a-fA-F]{40})',\s+\/\/ AnchorVaultCoin — mainnet/m) || [])[1], pool = html.slice(html.indexOf('  mainnet: ['), html.indexOf(']', html.indexOf('  mainnet: [')));
     const nodes = [...(eth.match(/NODES = Arrays\.asList\(([\s\S]*?)\);/) || ['', ''])[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]), alien = nodes.filter((n) => !pool.includes(`"${n}"`));
     say(page && eth.includes(`CONTRACT = "${page.toLowerCase()}"`) && eth.includes(`EM = "${ethers.id('globalEmergency(address)').slice(0, 10)}"`) && eth.includes(`CHANGE = "${ethers.id('globalEmergencyChange(address)').slice(0, 10)}"`)
@@ -189,7 +189,7 @@ function shieldStand({ test = false, risks = [], secureFails = false, answer = n
   return { api, log, nodes };
 }
 function keysStand({ have = {}, broken = [], agree = true, write = true, migrated = null, liar = false } = {}) {
-  const { ethers } = require('ethers');
+  const { ethers } = require('../../desktop/node_modules/ethers');
   const log = [], store = { ...have }, src = bridge.slice(bridge.indexOf('const ETH_PATH ='), bridge.indexOf('// «Проверить фразу» кошелька BTC/LTC'));
   const addr = (ph) => ethers.HDNodeWallet.fromPhrase(ph, undefined, "m/44'/60'/0'/0/0").address;
   const plugin = { getAddress: async ({ walletId }) => { if (broken.includes(walletId)) throw new Error('keystore'); return { address: store[walletId] || null }; },

@@ -5,7 +5,7 @@
 'use strict';
 require('../finish.js');
 const fs = require('fs'), path = require('path');
-const { ethers } = require('ethers');
+const { ethers } = require('../../desktop/node_modules/ethers');
 const html = fs.readFileSync(path.join(__dirname, '../../docs/pulse_test_utxo.html'), 'utf8');
 
 let ok = 0, fail = 0;
