@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Ни сети, ни внешних файлов: страница ничего не отправляет и ничего не хранит. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Автономный генератор адресов BTC и LTC</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0f1318;color:#e2e8f0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+  main{max-width:760px;margin:0 auto;padding:22px 18px 40px}
+  h1{font-size:20px;color:#d4a843;margin:0 0 6px}
+  h2{font-size:15px;color:#d4a843;margin:22px 0 8px}
+  p{margin:6px 0}
+  .box{border:1px solid #2a3347;background:#141a22;border-radius:8px;padding:10px 12px;margin:10px 0}
+  .ok{border-color:#166534;background:rgba(22,101,52,.15);color:#86efac}
+  .bad{border-color:#b91c1c;background:rgba(185,28,28,.15);color:#fca5a5}
+  .warn{border-color:#b45309;background:rgba(180,83,9,.12);color:#fcd9b6}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+  .w{background:#141a22;border:1px solid #2a3347;border-radius:6px;padding:5px 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:#22c55e;white-space:nowrap}
+  .w i{color:#6b7280;font-style:normal;font-size:11px;margin-right:6px}
+  .addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;user-select:all}
+  .path{color:#7c8aa0;font-size:12px}
+  button{font:inherit;border-radius:8px;border:1px solid #2a3347;background:#1e2736;color:#e2e8f0;padding:9px 14px;cursor:pointer;margin:4px 6px 4px 0}
+  button.gold{background:#d4a843;border-color:#d4a843;color:#0f1318;font-weight:700}
+  textarea{width:100%;min-height:90px;background:#141a22;color:#e2e8f0;border:1px solid #2a3347;border-radius:8px;padding:8px;font:14px ui-monospace,Menlo,Consolas,monospace}
+  @media (max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Автономный генератор адресов BTC и LTC</h1>
+  <p class="path">Один файл. Работает без интернета, ничего не отправляет и не сохраняет. Фраза стандартная (BIP39), подходит к Electrum, Sparrow и другим кошелькам.</p>
+
+  <div id="net" class="box"></div>
+  <div id="selftest" class="box"></div>
+
+  <div>
+    <button class="gold" id="bGen">Создать новый кошелёк</button>
+    <button id="bCheck">Ввести фразу с бумаги (проверка)</button>
+    <button id="bClear">Очистить экран</button>
+  </div>
+
+  <div id="out"></div>
+</main>
+
+<script>
+/*@@ETHERS@@*/
+</script>
+<script>
+(function () {
+  'use strict';
+
+  // ── ЯДРО: фраза → адреса. Отдельно от экрана, чтобы тест проверял именно его. ──
+  //CORE-BEGIN
+  const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+  const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+
+  function polymod(values) {
+    let chk = 1;
+    for (const v of values) {
+      const top = chk >>> 25;
+      chk = ((chk & 0x1ffffff) << 5) ^ v;
+      for (let i = 0; i < 5; i++) if ((top >>> i) & 1) chk ^= GEN[i];
+    }
+    return chk >>> 0;
+  }
+  const hrpExpand = (hrp) => [...hrp].map(c => c.charCodeAt(0) >> 5).concat([0], [...hrp].map(c => c.charCodeAt(0) & 31));
+
+  function convertBits(bytes, from, to) {
+    let acc = 0, bits = 0; const out = [], max = (1 << to) - 1;
+    for (const b of bytes) { acc = (acc << from) | b; bits += from; while (bits >= to) { bits -= to; out.push((acc >> bits) & max); } }
+    if (bits > 0) out.push((acc << (to - bits)) & max);
+    return out;
+  }
+
+  // Адрес segwit версии 0 (bc1q… / ltc1q…): 20 байт хеша открытого ключа.
+  function encodeSegwit0(hrp, program20) {
+    const data = [0].concat(convertBits(program20, 8, 5));
+    const mod = polymod(hrpExpand(hrp).concat(data, [0, 0, 0, 0, 0, 0])) ^ 1;
+    const sum = []; for (let i = 0; i < 6; i++) sum.push((mod >>> (5 * (5 - i))) & 31);
+    return hrp + '1' + data.concat(sum).map(i => CHARSET[i]).join('');
+  }
+  // Контрольная сумма готового адреса сходится? (Независимая проверка кодировщика.)
+  function bech32Valid(addr) {
+    const i = addr.lastIndexOf('1');
+    if (i < 1 || addr !== addr.toLowerCase()) return false;
+    const hrp = addr.slice(0, i), data = [...addr.slice(i + 1)].map(c => CHARSET.indexOf(c));
+    return data.length >= 7 && data.every(x => x >= 0) && polymod(hrpExpand(hrp).concat(data)) === 1;
+  }
+
+  const COINS = [
+    { id: 'btc', name: 'Bitcoin (BTC)',  hrp: 'bc',  coinType: 0 },
+    { id: 'ltc', name: 'Litecoin (LTC)', hrp: 'ltc', coinType: 2 },
+  ];
+
+  // Адреса «родные segwit» (BIP84): m/84'/<монета>'/0'/0/<номер>. Без пароля к фразе.
+  function addresses(phrase, count) {
+    const mnemonic = ethers.Mnemonic.fromPhrase(phrase);   // бросает, если контрольная сумма не сходится
+    return COINS.map(c => ({
+      coin: c,
+      list: Array.from({ length: count }, (_, i) => {
+        const path = `m/84'/${c.coinType}'/0'/0/${i}`;
+        const key = ethers.HDNodeWallet.fromMnemonic(mnemonic, path);
+        const h160 = ethers.getBytes(ethers.ripemd160(ethers.sha256(key.publicKey)));
+        return { path, address: encodeSegwit0(c.hrp, h160) };
+      }),
+    }));
+  }
+
+  function newPhrase() {
+    return ethers.Mnemonic.fromEntropy(ethers.randomBytes(32)).phrase;      // 24 слова
+  }
+
+  // Слова, которых нет в словаре BIP39 (для подсказки при вводе с бумаги)
+  function unknownWords(phrase) {
+    const wl = ethers.LangEn.wordlist();
+    return phrase.split(/\s+/).filter(Boolean).map((w, i) => [w, i + 1]).filter(([w]) => wl.getWordIndex(w) < 0);
+  }
+
+  // Самопроверка при каждом открытии страницы: известный вектор BIP84 и контрольные суммы.
+  const VECTOR = { phrase: 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about',
+                   btc0: 'bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu' };
+  function selfTest() {
+    const problems = [];
+    try {
+      const a = addresses(VECTOR.phrase, 1);
+      if (a[0].list[0].address !== VECTOR.btc0) problems.push('адрес BTC не совпал с известным образцом BIP84');
+      for (const c of a) if (!bech32Valid(c.list[0].address)) problems.push('контрольная сумма адреса ' + c.coin.id + ' не сходится');
+      if (a[1].list[0].address === a[0].list[0].address || !a[1].list[0].address.startsWith('ltc1q')) problems.push('адрес LTC выглядит неверно');
+      const p = newPhrase();
+      if (p.split(' ').length !== 24 || !ethers.Mnemonic.isValidMnemonic(p)) problems.push('новая фраза не из 24 слов или с плохой контрольной суммой');
+      if (p === newPhrase()) problems.push('генератор случайности выдал одинаковые фразы');
+    } catch (e) { problems.push('ошибка: ' + e.message); }
+    return problems;
+  }
+  window.OW = { addresses, newPhrase, selfTest, bech32Valid, encodeSegwit0, unknownWords, COINS };
+  //CORE-END
+
+  // ── ЭКРАН ──
+  const $ = (id) => document.getElementById(id);
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+  function net() {
+    const b = $('net');
+    const online = navigator.onLine;
+    b.className = 'box ' + (online ? 'warn' : 'ok');
+    b.textContent = online ? 'Интернет включён. Для надёжности отключите сеть (Wi-Fi и кабель) до создания фразы.'
+                           : 'Интернет отключён — хорошо.';
+  }
+  net(); window.addEventListener('online', net); window.addEventListener('offline', net);
+
+  const problems = selfTest();
+  const st = $('selftest');
+  if (problems.length) { st.className = 'box bad'; st.textContent = 'СТОП. Самопроверка не пройдена: ' + problems.join('; ') + '. Не используйте эту страницу.'; $('bGen').disabled = true; $('bCheck').disabled = true; }
+  else { st.className = 'box ok'; st.textContent = 'Самопроверка пройдена: образцовая фраза BIP84 даёт ожидаемый адрес, контрольные суммы сходятся.'; }
+
+  function showAddresses(parent, phrase) {
+    parent.appendChild(el('h2', '', 'Адреса'));
+    for (const c of addresses(phrase, 3)) {
+      parent.appendChild(el('p', '', c.coin.name));
+      c.list.forEach((a, i) => {
+        const box = el('div', 'box');
+        if (i === 0) box.appendChild(el('p', '', 'Этот адрес — для комиссии проекта (пришлите его разработчику):'));
+        box.appendChild(el('div', 'addr', a.address));
+        box.appendChild(el('div', 'path', a.path));
+        parent.appendChild(box);
+      });
+    }
+  }
+
+  function clear() { $('out').replaceChildren(); }
+
+  $('bGen').addEventListener('click', () => {
+    clear();
+    const out = $('out'), phrase = newPhrase();
+    out.appendChild(el('h2', '', 'Новая секретная фраза (24 слова)'));
+    out.appendChild(el('div', 'box warn', 'Запишите слова на бумаге по порядку. Не фотографируйте, не копируйте в файлы и заметки, никому не показывайте. Кто знает фразу — тот владеет монетами. Страница нарочно не умеет копировать фразу в буфер обмена.'));
+    const grid = el('div', 'grid');
+    phrase.split(' ').forEach((w, i) => { const c = el('div', 'w'); c.appendChild(el('i', '', String(i + 1))); c.appendChild(document.createTextNode(w)); grid.appendChild(c); });
+    out.appendChild(grid);
+    showAddresses(out, phrase);
+    out.appendChild(el('div', 'box', 'Дальше: запишите фразу, нажмите «Очистить экран», затем «Ввести фразу с бумаги» и введите записанное. Адреса должны совпасть с теми, что показаны выше. Только после этого пользуйтесь адресом.'));
+  });
+
+  $('bCheck').addEventListener('click', () => {
+    clear();
+    const out = $('out');
+    out.appendChild(el('h2', '', 'Фраза с бумаги'));
+    const ta = document.createElement('textarea');
+    ta.setAttribute('autocomplete', 'off'); ta.setAttribute('autocapitalize', 'off'); ta.setAttribute('spellcheck', 'false');
+    ta.placeholder = 'слова через пробел';
+    const msg = el('div', 'box'); msg.style.display = 'none';
+    const res = el('div');
+    const go = el('button', 'gold', 'Показать адреса');
+    go.addEventListener('click', () => {
+      res.replaceChildren(); msg.style.display = 'none';
+      const phrase = ta.value.trim().toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+      const n = phrase ? phrase.split(' ').length : 0;
+      const fail = (t) => { msg.className = 'box bad'; msg.textContent = t; msg.style.display = 'block'; };
+      if (![12, 15, 18, 21, 24].includes(n)) return fail('В фразе должно быть 12, 15, 18, 21 или 24 слова, введено ' + n + '.');
+      const bad = unknownWords(phrase);
+      if (bad.length) return fail('Нет такого слова в словаре: ' + bad.map(([w, i]) => '№' + i + ' «' + w + '»').join(', '));
+      if (!ethers.Mnemonic.isValidMnemonic(phrase)) return fail('Все слова из словаря, но контрольная сумма не сходится: опечатка или слова не в том порядке.');
+      showAddresses(res, phrase);
+    });
+    out.appendChild(ta); out.appendChild(go); out.appendChild(msg); out.appendChild(res);
+    ta.focus();
+  });
+
+  $('bClear').addEventListener('click', clear);
+})();
+</script>
+</body>
+</html>

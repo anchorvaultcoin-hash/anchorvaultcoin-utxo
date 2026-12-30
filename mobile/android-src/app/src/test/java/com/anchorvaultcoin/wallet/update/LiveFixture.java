@@ -1,0 +1,14 @@
+package com.anchorvaultcoin.wallet.update;
+
+/** Настоящий список выпуска с ветки desktop-downloads (снят 2026-11-24) и его подпись ключом Creator. */
+final class LiveFixture {
+    private LiveFixture() {}
+    static final String SUMS =
+            "5d95365090e421392ff0c97f2b2b2800e39d50a1b7dadbf46ade07918836ad86  AnchorVaultCoin-UTXO-1.3.0-win-x64.exe\n" +
+            "0d8a8c6510c0d45c06da8df65f649cba3bf4b98a41d9356151d85c1aac35e88c  AnchorVaultCoin-UTXO-1.3.0-win-x64.zip\n" +
+            "384b993783d42f2353e6b1aada951c8110f05b62294bfafce2177b0859d86859  AnchorVaultCoin-UTXO-1.3.0-mac-arm64.dmg\n" +
+            "aa34a9799a7e0a3d848c0cdafcee9cb8f2b7f48a78f59bdd14704ec6c28628c0  AnchorVaultCoin-UTXO-1.3.0-mac-x64.dmg\n" +
+            "86137c9f6633566670b73985eff44dfcfbf1ad41a7f0074c9abf2ad8bd914a84  AnchorVaultCoin-UTXO-1.3.1.AppImage\n" +
+            "fdc94ba16075fc14433b20fe5e7bad22ef03c6cdd578d0b832cd3ef778cf7d1e  anchorvaultcoin-utxo_1.3.1_amd64.deb\n";
+    static final String SIG = "8da4e7de8f802d025fc6eb7ef5db890a767fa453fe7e62ca735c0600a999fb5bf9f89b0b61056416e2b1321eb6dd47fa1d86b9480f24c67134ba99c952f52f00";
+}

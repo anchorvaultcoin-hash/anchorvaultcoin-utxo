@@ -1,0 +1,72 @@
+# Выпуск настольного пульта: подписанные установщики — на страницу выпусков (Releases).
+#
+# Ветка desktop-downloads сайта держит подписанный список и файлы до 100 МиБ. Всё, что больше, пульт берёт отсюда
+# (desktop/lib/updater.js, FILES), поэтому метка — всегда desktop-v<версия>.
+#
+# Порядок (docs/RELEASE_SIGNING.md, шаг 6):
+#   1) desktop.yml собрал установщики в ветки desktop-dist/<система>;
+#   2) Creator подписал список у себя; список и подпись лежат в ветке desktop-signed;
+#   3) ставится метка desktop-v<версия> — и запускается эта работа. Она проверяет подпись ключом из
+#      docs/RELEASE_PUBKEY.txt и сумму каждого файла. Не сошлось — выпуска нет.
+# Ключа выпуска здесь нет и быть не должно.
+
+name: Выпуск настольного пульта
+
+on:
+  push:
+    tags: ['desktop-v[0-9]*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Выпуск ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write          # страница выпусков и журнал в ветке ci-log/release
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262      # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020      # v4.4.0
+        with:
+          node-version: 22
+      - name: Подпись и суммы
+        run: |
+          set -euo pipefail
+          from=
+          for b in desktop-signed desktop-dist/Linux desktop-dist/Windows desktop-dist/macOS; do
+            d="$RUNNER_TEMP/in/$b"; mkdir -p "$d"
+            # Нет ветки какой-то системы — не беда, пока её файлов нет и в подписанном списке: это решает collect.
+            git fetch -q --depth 1 origin "refs/heads/$b" || { echo "ветки $b нет" | tee -a ci-release.log; continue; }
+            git archive FETCH_HEAD | tar -x -C "$d"
+            [ "$b" = desktop-signed ] || from="$from${from:+,}$d"
+          done
+          node scripts/release_files.js collect --tag "$TAG" --signed "$RUNNER_TEMP/in/desktop-signed" --from "$from" --out "$RUNNER_TEMP/out" 2>&1 | tee -a ci-release.log
+      - name: Страница выпуска
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          Windows 10 и новее, macOS 13 и новее, Linux x64. Перед установкой сверьте файл с подписанным списком SHA256SUMS: [как это сделать](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/RELEASE_SIGNING.md).
+
+          Windows 10 and later, macOS 13 and later, Linux x64. Before installing, check the file against the signed SHA256SUMS list: [how to do it](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/RELEASE_SIGNING.md).
+          EOF
+          if gh release view "$TAG" > /dev/null 2>&1; then gh release upload "$TAG" "$RUNNER_TEMP"/out/* --clobber
+          else gh release create "$TAG" "$RUNNER_TEMP"/out/* --verify-tag --title "AnchorVaultCoin-UTXO ${TAG#desktop-v}" --notes-file "$RUNNER_TEMP/notes.md"; fi 2>&1 | tee -a ci-release.log
+      - name: Журнал и итог — в ветку ci-log/release
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/ci-log"
+          cp ci-*.log "$RUNNER_TEMP/ci-log/" 2>/dev/null || true
+          { echo "итог: ${{ job.status }}"; echo "запуск: ${{ github.run_id }}"; echo "метка: $TAG"; echo "коммит: ${{ github.sha }}"; } > "$RUNNER_TEMP/ci-log/ci-status.txt" 2>&1
+          git config user.name "desktop-ci"
+          git config user.email "desktop-ci@users.noreply.github.com"
+          git checkout -q --orphan ci-log-tmp
+          git rm -rf --quiet . > /dev/null 2>&1 || true
+          cp "$RUNNER_TEMP"/ci-log/* .
+          git add -f ci-*
+          git commit -q -m "ci release: ${{ job.status }}, $TAG, запуск ${{ github.run_id }}"
+          git push -f origin HEAD:refs/heads/ci-log/release

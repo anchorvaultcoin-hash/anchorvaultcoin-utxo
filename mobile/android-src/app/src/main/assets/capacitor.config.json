@@ -1,0 +1,20 @@
+{
+	"appId": "com.anchorvaultcoin.wallet",
+	"appName": "AnchorVaultCoin",
+	"webDir": "www",
+	"server": {
+		"androidScheme": "http",
+		"iosScheme": "capacitor",
+		"allowNavigation": []
+	},
+	"plugins": {
+		"SecureWallet": {}
+	},
+	"android": {
+		"path": "android",
+		"webContentsDebuggingEnabled": false
+	},
+	"ios": {
+		"path": "ios"
+	}
+}

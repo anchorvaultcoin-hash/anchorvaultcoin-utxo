@@ -1,0 +1,5 @@
+# Открытый ключ выпуска настольного приложения AnchorVaultCoin (Ed25519).
+# Им проверяется подпись SHA256SUMS.sig: scripts/release_verify.js и кнопка
+# «Обновить» в приложении (desktop/lib/updater.js). Тот же ключ опубликован на
+# anchorvaultcoin.com и в ветке desktop-downloads — сверяйте в нескольких местах.
+f881f543afc1644374f15460045400ca9ce9fb3f58861c6ad0212449295b4782

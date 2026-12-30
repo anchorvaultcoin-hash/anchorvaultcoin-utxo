@@ -1,0 +1,89 @@
+apply plugin: 'com.android.application'
+
+// Сборка для магазинов (RuStore и другие): mobile/build_apk.sh store … передаёт -PavStore.
+// Свой пакет — у неё свой ключ подписи, поэтому поверх сборки с сайта она не ставится.
+def avStore = project.hasProperty('avStore')
+
+android {
+    namespace "com.anchorvaultcoin.wallet"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId avStore ? "com.anchorvaultcoin.app" : "com.anchorvaultcoin.wallet"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 13
+        versionName "1.4.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // lintVital для неотладочных сборок тянет тестовые библиотеки, которых нет в офлайн-кэше
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+    buildTypes {
+        release {
+            // тот же сертификат, что у установленной 1.0 (debug keystore) — иначе Android не примет обновление;
+            // сборка release: debuggable=false по умолчанию
+            signingConfig signingConfigs.debug
+            debuggable false
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        // Сборка для людей: те же библиотеки, что у debug (офлайн-кэш), но отладка ВЫКЛЮЧЕНА —
+        // без этого через USB-отладку можно заглянуть в приложение и его WebView.
+        shipping {
+            initWith debug
+            debuggable false
+            jniDebuggable false
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['debug']
+        }
+        // Сборка для магазинов: без самообновления и без REQUEST_INSTALL_PACKAGES — обновления ставит сам
+        // магазин. Отличия лежат в src/store. Файл выходит неподписанным: подписывает Creator своим ключом.
+        store {
+            initWith shipping
+            signingConfig null
+            matchingFallbacks = ['debug']
+        }
+    }
+    applicationVariants.all { v ->
+        if (v.buildType.name != 'store') return
+        // вместо класса самообновления из main берётся тёзка из src/store
+        v.javaCompileProvider.configure { exclude { it.file.path.endsWith('/src/main/java/com/anchorvaultcoin/wallet/update/AppUpdater.java') } }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation "androidx.biometric:biometric:1.1.0"
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
