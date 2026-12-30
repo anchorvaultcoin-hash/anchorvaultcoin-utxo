@@ -1,7 +1,7 @@
 {
   "name": "anchorvaultcoin-utxo",
   "productName": "AnchorVaultCoin-UTXO",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "AnchorVaultCoin — настольный пульт (Linux, Windows, macOS): генерация ключей Ethereum и фраз UTXO-сейфов",
   "main": "main.js",
   "private": true,
@@ -48,6 +48,11 @@
       "maintainer": "AnchorVaultCoin <info@anchorvaultcoin.com>",
       "executableName": "anchorvaultcoin-utxo"
     },
+    "deb": {
+      "fpm": [
+        "--deb-compression-level=9"
+      ]
+    },
     "afterPack": "adhoc_sign.js",
     "afterAllArtifactBuild": "appimage_fix.js",
     "win": {
@@ -66,6 +71,7 @@
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": false,
+      "differentialPackage": false,
       "shortcutName": "AnchorVaultCoin-UTXO"
     },
     "mac": {

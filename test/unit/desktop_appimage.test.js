@@ -145,6 +145,16 @@ try {
       say(throws(() => A.fix(path.join(T, 'bad.AppImage')), /не 64-разрядный/), 'не AppImage — понятная ошибка');
     } else console.log('инструментов сборщика на этой машине нет: целый файл проверяет сама сборка (checksums.js)');
   }
+  // Кнопка «Обновить» в 1.5.0 знает одно место, и файл больше 100 МиБ туда не положить (так 1.6.0 дала людям HTTP 404).
+  const S = require(path.join(DESK, 'checksums.js')), F = require(path.join(DESK, 'appimage_fix.js')), pkg = require(path.join(DESK, 'package.json')).build, at = (name, size) => S.tooBig([{ name, size }]).length;
+  const byButton = ['anchorvaultcoin-utxo_9.0.0_amd64.deb', 'AnchorVaultCoin-UTXO-9.0.0.AppImage', 'AnchorVaultCoin-UTXO-9.0.0-win-x64.exe', 'AnchorVaultCoin-UTXO-9.0.0-mac-arm64.dmg'];
+  say(S.LIMIT === 104857600 && byButton.every((n) => at(n, S.LIMIT) === 0 && at(n, S.LIMIT + 1) === 1), 'установщик, который не достанется кнопке, сборку останавливает');
+  say(['AnchorVaultCoin-UTXO-9.0.0-win-x64.zip', 'AnchorVaultCoin-UTXO-9.0.0-mac-x64.dmg'].every((n) => at(n, S.LIMIT * 2) === 0), 'переносной архив и образ для Intel могут быть больше');
+  say(pkg.nsis.differentialPackage === false && pkg.deb.fpm.includes('--deb-compression-level=9'), 'установщики Windows и Linux сжимаются плотно, а не кусками по 1 МиБ');
+  const dmg = path.join(T, 'a.dmg'), squeeze = (to) => { const seen = []; fs.writeFileSync(dmg, 'x'.repeat(100)); F.squeezeDmg(dmg, (a) => { seen.push(a[0]); if (a[0] === 'convert') fs.writeFileSync(a[a.length - 1], 'y'.repeat(to)); }); return `${seen} ${fs.statSync(dmg).size} ${fs.existsSync(`${dmg}.ulmo.dmg`)}`; };
+  say(squeeze(60) === 'convert,verify 60 false' && squeeze(140) === 'convert,verify 100 false', 'образ macOS заменяется, только если стал меньше и проверен');
+  say(throws(() => F.squeezeDmg(dmg, (a) => { if (a[0] === 'verify') throw new Error('битый'); fs.writeFileSync(a[a.length - 1], 'z'); }), /битый/) && fs.statSync(dmg).size === 100, 'битый образ на место хорошего не встаёт');
+
   // Помощники сборки на GitHub — точный код, а не метка: метку можно переставить на чужой код, и он собрал бы программу.
   const wf = path.join(ROOT, '.github', 'workflows'), used = fs.readdirSync(wf).flatMap((f) => fs.readFileSync(path.join(wf, f), 'utf8').match(/uses:\s*\S+/g) || []);
   say(used.length >= 4 && used.every((u) => /^uses:\s*[\w.-]+\/[\w./-]+@[0-9a-f]{40}$/.test(u)), 'сборка на GitHub берёт помощников по точному коду, а не по метке', used.join(' '));

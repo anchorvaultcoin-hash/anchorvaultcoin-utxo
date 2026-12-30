@@ -16,7 +16,11 @@
 // правятся, файл собирается обратно тем же инструментом. Не вышло — сборка падает.
 // checksums.js проверяет итоговый файл ещё раз: дырявый AppImage в список на подпись не попадёт.
 //
-// Зовётся electron-builder в самом конце (afterAllArtifactBuild). На Windows и macOS ничего не делает.
+// РАЗМЕР. Кнопка «Обновить» в 1.5.0 берёт установщик только из ветки desktop-downloads, а GitHub не принимает туда файл
+// больше 100 МиБ (с 1.6.0 так и вышло: «HTTP 404»). Поэтому образ сжимается xz, а не gzip, и образ macOS — LZMA.
+// Содержимое программы от этого не меняется; размер проверяет checksums.js.
+//
+// Зовётся electron-builder в самом конце (afterAllArtifactBuild). На Windows ничего не делает.
 
 'use strict';
 const fs = require('fs');
@@ -129,12 +133,23 @@ function mksquashfs() {
   return found.pop();
 }
 
+const XZ = ['-comp', 'xz', '-b', '1M', '-Xdict-size', '100%', ...(process.arch === 'x64' ? ['-Xbcj', 'x86'] : [])];
+
+// Образ macOS: electron-builder умеет не лучше bzip2, а LZMA (ULMO) понимают все macOS начиная с 10.15.
+function squeezeDmg(file, run = (args) => execFileSync('hdiutil', args, { stdio: ['ignore', 'ignore', 'inherit'] })) {
+  const out = `${file}.ulmo.dmg`;
+  fs.rmSync(out, { force: true });
+  run(['convert', file, '-quiet', '-format', 'ULMO', '-o', out]);
+  run(['verify', '-quiet', out]);
+  if (fs.statSync(out).size < fs.statSync(file).size) fs.renameSync(out, file); else fs.rmSync(out);
+}
+
 function fix(file) {
   inTmp((d) => {
     const off = squashOffset(file), root = extract(file, d), run = path.join(root, 'AppRun'), out = path.join(d, 'out.AppImage');
     fs.writeFileSync(run, safeAppRun(fs.readFileSync(run, 'utf8')));   // права файла сохраняются
     for (const f of desktopFile(root)) { const p = path.join(root, f); fs.writeFileSync(p, safeDesktop(fs.readFileSync(p, 'utf8'))); }
-    execFileSync(mksquashfs(), [root, out, '-offset', String(off), '-all-root', '-noappend', '-no-progress', '-quiet', '-no-xattrs', '-no-fragments'], { stdio: ['ignore', 'ignore', 'inherit'] });
+    execFileSync(mksquashfs(), [root, out, '-offset', String(off), '-all-root', '-noappend', '-no-progress', '-quiet', '-no-xattrs', '-no-fragments', ...XZ], { stdio: ['ignore', 'ignore', 'inherit'] });
     const src = fs.openSync(file, 'r'), dst = fs.openSync(out, 'r+'), head = Buffer.alloc(off);
     try { fs.readSync(src, head, 0, off, 0); fs.writeSync(dst, head, 0, off, 0); } finally { fs.closeSync(src); fs.closeSync(dst); }
     fs.chmodSync(out, 0o755);
@@ -145,6 +160,7 @@ function fix(file) {
 
 module.exports = async function afterAllArtifactBuild(result) {
   for (const f of (result && result.artifactPaths) || []) if (f.endsWith('.AppImage')) { fix(f); console.log(`  • пусковой скрипт исправлен: ${path.basename(f)}`); }
+  for (const f of (result && result.artifactPaths) || []) if (f.endsWith('.dmg')) { squeezeDmg(f); console.log(`  • образ сжат LZMA: ${path.basename(f)}`); }
   return [];
 };
-Object.assign(module.exports, { flaws, boxless, safeAppRun, safeDesktop, squashOffset, check, fix, mksquashfs });
+Object.assign(module.exports, { flaws, boxless, safeAppRun, safeDesktop, squashOffset, check, fix, squeezeDmg, mksquashfs });

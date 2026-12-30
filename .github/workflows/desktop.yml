@@ -148,6 +148,11 @@ jobs:
           set -o pipefail
           node checksums.js 2>&1 | tee ../ci-checksums.log
           ls -la dist | tee -a ../ci-checksums.log
+      - name: Кнопка «Обновить» — нынешний выпуск меняется на собранный
+        id: update
+        run: |
+          set -o pipefail
+          node harness/update_real.js 2>&1 | tee ../ci-update.log
       - name: Установщики — в ветку desktop-dist/${{ matrix.name }}
         id: publish
         working-directory: .
@@ -177,7 +182,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ci-log"
           cp ci-*.log "$RUNNER_TEMP/ci-log/" 2>/dev/null || true
           { echo "итог: ${{ job.status }}"; echo "запуск: ${{ github.run_id }}"; echo "коммит: ${{ github.sha }}";
-            echo "шаги: зависимости=${{ steps.deps.outcome }} копия=${{ steps.prepare.outcome }} сборка=${{ steps.build.outcome }} суммы=${{ steps.sums.outcome }} выкладка=${{ steps.publish.outcome }}";
+            echo "шаги: зависимости=${{ steps.deps.outcome }} копия=${{ steps.prepare.outcome }} сборка=${{ steps.build.outcome }} суммы=${{ steps.sums.outcome }} обновление=${{ steps.update.outcome }} выкладка=${{ steps.publish.outcome }}";
             uname -a; node -v; npm -v; } > "$RUNNER_TEMP/ci-log/ci-status.txt" 2>&1
           git config user.name "desktop-ci"
           git config user.email "desktop-ci@users.noreply.github.com"
