@@ -151,6 +151,10 @@ try {
   say(S.LIMIT === 104857600 && byButton.every((n) => at(n, S.LIMIT) === 0 && at(n, S.LIMIT + 1) === 1), 'установщик, который не достанется кнопке, сборку останавливает');
   say(['AnchorVaultCoin-UTXO-9.0.0-win-x64.zip', 'AnchorVaultCoin-UTXO-9.0.0-mac-x64.dmg'].every((n) => at(n, S.LIMIT * 2) === 0), 'переносной архив и образ для Intel могут быть больше');
   say(pkg.nsis.differentialPackage === false && pkg.deb.fpm.includes('--deb-compression-level=9'), 'установщики Windows и Linux сжимаются плотно, а не кусками по 1 МиБ');
+  const pack = (os) => { const d = fs.mkdtempSync(path.join(T, 'pack-')); for (const f of ['dxcompiler.dll', 'd3dcompiler_47.dll', 'a.exe']) fs.writeFileSync(path.join(d, f), 'x'); require(path.join(DESK, 'adhoc_sign.js'))({ electronPlatformName: os, appOutDir: d }); return fs.readdirSync(d).sort().join(); };
+  say(pack('win32') === 'a.exe,d3dcompiler_47.dll' && pack('linux') === 'a.exe,d3dcompiler_47.dll,dxcompiler.dll', 'из поставки Windows убран только dxcompiler.dll, из других ничего');
+  const gpu = [path.join(ROOT, 'docs', 'pulse_test_utxo.html'), ...fs.readdirSync(DESK).filter((f) => f.endsWith('.js') && f !== 'adhoc_sign.js').map((f) => path.join(DESK, f))].filter((f) => /navigator\.gpu|webgpu/i.test(fs.readFileSync(f, 'utf8')));
+  say(gpu.length === 0, 'ни страница, ни программа WebGPU не просят', gpu.join());
   const dmg = path.join(T, 'a.dmg'), squeeze = (to) => { const seen = []; fs.writeFileSync(dmg, 'x'.repeat(100)); F.squeezeDmg(dmg, (a) => { seen.push(a[0]); if (a[0] === 'convert') fs.writeFileSync(a[a.length - 1], 'y'.repeat(to)); }); return `${seen} ${fs.statSync(dmg).size} ${fs.existsSync(`${dmg}.ulmo.dmg`)}`; };
   say(squeeze(60) === 'convert,verify 60 false' && squeeze(140) === 'convert,verify 100 false', 'образ macOS заменяется, только если стал меньше и проверен');
   say(throws(() => F.squeezeDmg(dmg, (a) => { if (a[0] === 'verify') throw new Error('битый'); fs.writeFileSync(a[a.length - 1], 'z'); }), /битый/) && fs.statSync(dmg).size === 100, 'битый образ на место хорошего не встаёт');
