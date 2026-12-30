@@ -1,0 +1,7 @@
+итог: success
+запуск: 52819549955
+коммит: 6594753a2fed8770b074644b7279332361d0fe47
+шаги: зависимости=success копия=success сборка=success суммы=success обновление=success выкладка=success
+Linux ip-10-0-136-98 7.0.0-1021-aws #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026 x86_64 GNU/Linux
+v22.24.0
+10.9.9

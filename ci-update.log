@@ -1,0 +1,32 @@
+OK  нынешний выпуск 1.6.0 скачан с GitHub и сверен с подписанным списком: anchorvaultcoin-utxo_1.6.0_amd64.deb
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+OK  1.6.0 установлен
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+OK  поверх него кнопкой поставлен 1.6.1: anchorvaultcoin-utxo_1.6.1_amd64.deb
+OK  обновлённая программа запускается
+
+ИТОГ: кнопка «Обновить» работает.

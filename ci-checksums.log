@@ -1,0 +1,11 @@
+версия 1.6.1
+511dcfbe3784e2e73c748c636ca4e8bfbb9e3c9aa436ecd7e048abb3fc199895  AnchorVaultCoin-UTXO-1.6.1.AppImage
+3b632bb18f6def561283d60e9f0510ec0462afd4cab159d2d767c28754484306  anchorvaultcoin-utxo_1.6.1_amd64.deb
+total 190612
+drwxr-xr-x 3 runner runner      4096 Dec 30 19:14 .
+drwxr-xr-x 8 runner runner      4096 Dec 30 19:11 ..
+-rwxr-xr-x 1 runner runner 103112680 Dec 30 19:14 AnchorVaultCoin-UTXO-1.6.1.AppImage
+-rw-r--r-- 1 runner runner       205 Dec 30 19:14 SHA256SUMS
+-rw-r--r-- 1 runner runner  92051392 Dec 30 19:13 anchorvaultcoin-utxo_1.6.1_amd64.deb
+-rw-r--r-- 1 runner runner      1146 Dec 30 19:13 builder-debug.yml
+drwxr-xr-x 4 runner runner      4096 Dec 30 19:11 linux-unpacked

@@ -1,0 +1,17 @@
+  • electron-builder  version=26.18.0 os=7.0.0-1021-aws
+  • loaded configuration  file=package.json ("build" field)
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=linux arch=x64 electron=45.8.2 appOutDir=dist/linux-unpacked
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=/home/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop/dist/linux-unpacked
+  • searching for node modules  pm=npm searchDir=/home/runner/work/anchorvaultcoin-utxo/anchorvaultcoin-utxo/desktop
+  • duplicate dependency references  dependencies=["@noble/curves@2.4.0","@noble/curves@2.4.0"]
+  • building        target=AppImage arch=x64 file=dist/AnchorVaultCoin-UTXO-1.6.1.AppImage
+  • electron uses desktopName as app_id / WM_CLASS for window association. Without it desktop environments may not link running windows to this .desktop entry. Set desktopName in package.json and linux.syncDesktopName: true to fix.  reason=desktopName is not set in package.json docs=https://www.electron.build/linux#window-association-desktopname--syncdesktopname
+  • downloaded      label=appimage-12.0.1.7z progress=100%
+  • downloaded      label=7zip-linux-x64.tar.gz progress=100%
+  • building embedded block map  file=dist/AnchorVaultCoin-UTXO-1.6.1.AppImage
+  • building        target=deb arch=x64 file=dist/anchorvaultcoin-utxo_1.6.1_amd64.deb
+  • electron uses desktopName as app_id / WM_CLASS for window association. Without it desktop environments may not link running windows to this .desktop entry. Set desktopName in package.json and linux.syncDesktopName: true to fix.  reason=desktopName is not set in package.json docs=https://www.electron.build/linux#window-association-desktopname--syncdesktopname
+  • downloaded      label=fpm-1.17.0-ruby-3.4.3-linux-amd64.7z progress=100%
+  • пусковой скрипт исправлен: AnchorVaultCoin-UTXO-1.6.1.AppImage
