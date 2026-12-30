@@ -31,6 +31,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/desktop.yml'
+      - '.gitattributes'
       - 'test/**'
 
 permissions:
